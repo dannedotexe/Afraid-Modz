@@ -292,6 +292,61 @@ module.exports = {
   ]
  },
  "server": [
-  "Afraid Modz | FiveM"
- ]
+  "Afraid Modz | FiveM",
+  "𝕬𝖋𝖗𝖆𝖎𝖉 𝕸𝖔𝖉𝖟 ┃ ғɪᴠᴇᴍ"
+ ],
+ "katNamen": {
+  "start": [
+   "🚪 ─ START",
+   "── ✦ 𝕾𝖙𝖆𝖗𝖙 ✦ ──"
+  ],
+  "wichtig": [
+   "📌 ─ WICHTIG",
+   "── ✦ 𝕴𝖒𝖕𝖔𝖗𝖙𝖆𝖓𝖙 ✦ ──"
+  ],
+  "bestellen": [
+   "🛒 ─ BESTELLEN",
+   "── ✦ 𝕺𝖗𝖉𝖊𝖗𝖘 ✦ ──"
+  ],
+  "community": [
+   "💬 ─ COMMUNITY",
+   "── ✦ 𝕮𝖔𝖒𝖒𝖚𝖓𝖎𝖙𝖞 ✦ ──"
+  ],
+  "eigene": [
+   "🕷️ ─ AFRAID MODS",
+   "── ✦ 𝕬𝖋𝖗𝖆𝖎𝖉 𝕸𝖔𝖉𝖘 ✦ ──"
+  ],
+  "waffen": [
+   "🔫 ─ WAFFEN",
+   "── ✦ 𝖂𝖊𝖆𝖕𝖔𝖓𝖘 ✦ ──"
+  ],
+  "mods": [
+   "🧩 ─ FIVEM MODS",
+   "── ✦ 𝕱𝖎𝖛𝖊𝕸 𝕸𝖔𝖉𝖘 ✦ ──"
+  ],
+  "hilfe": [
+   "🛠️ ─ HILFE",
+   "── ✦ 𝕳𝖊𝖑𝖕 ✦ ──"
+  ],
+  "booster": [
+   "💎 ─ BOOSTER",
+   "── ✦ 𝕭𝖔𝖔𝖘𝖙𝖊𝖗 ✦ ──"
+  ],
+  "kunden": [
+   "🔑 ─ KUNDEN",
+   "── ✦ 𝕮𝖚𝖘𝖙𝖔𝖒𝖊𝖗𝖘 ✦ ──"
+  ],
+  "voice": [
+   "🔊 ─ VOICE",
+   "── ✦ 𝖁𝖔𝖎𝖈𝖊 ✦ ──"
+  ],
+  "ticketkat": [
+   "🎫 ─ TICKETS",
+   "── ✦ 𝕿𝖎𝖈𝖐𝖊𝖙𝖘 ✦ ──"
+  ],
+  "team": [
+   "🔒 ─ TEAM",
+   "── ✦ 𝕿𝖊𝖆𝖒 ✦ ──"
+  ]
+ }
 };

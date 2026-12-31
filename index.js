@@ -130,12 +130,12 @@ async function rollenAnlegen(guild) {
 // Kanäle, Kategorien und Rollen umbenennen, aber nur, was noch genau den früheren Namen hat (eigene Namen bleiben)
 const gleich = (a, b) => (a || '').replace(/\uFE0F/g, '').toLowerCase() === (b || '').replace(/\uFE0F/g, '').toLowerCase();
 async function umbenennen(guild) {
-  const fehler = n => e => console.error(`${n} nicht umbenannt:`, e.message), katAlt = Object.fromEntries(Object.entries(ALT.kategorien).map(([a, b]) => [b, a]));
+  const fehler = n => e => console.error(`${n} nicht umbenannt:`, e.message);
   if (ALT.server.includes(guild.name)) await guild.setName(C.serverName).catch(fehler('Server'));
   for (const r of C.rollen) { const da = guild.roles.cache.get(db.rollen[r.key]); if (da && (ALT.rollen[r.key] || []).some(x => gleich(da.name, x))) await da.setName(r.name).catch(fehler(da.name)); }
   const jobs = []; // gleichzeitig, damit ein Kanal, der auf Discord warten muss, die anderen nicht aufhält
   for (const b of C.bereiche) {
-    const kat = guild.channels.cache.get(db.kanaele['kat_' + b.key]); if (kat && gleich(kat.name, katAlt[b.key])) await kat.setName(b.name).catch(fehler(kat.name));
+    const kat = guild.channels.cache.get(db.kanaele['kat_' + b.key]); if (kat && ALT.katNamen[b.key]?.some(x => gleich(kat.name, x))) jobs.push(kat.setName(b.name).catch(fehler(kat.name)));
     for (const [key, roh, topic] of b.kanaele) {
       const name = block(roh);
       const c = guild.channels.cache.get(db.kanaele[key]), neu = {}; if (!c) continue;
