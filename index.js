@@ -34,8 +34,9 @@ const darfPosten = m => istTeam(m) || C.rollen.filter(r => r.postet).some(r => m
 const antwort = (i, text) => { const k = karte(null, [text]); return i.reply({ ...k, flags: k.flags | MessageFlags.Ephemeral }); };
 const klein = t => t.toLowerCase().replace(/[a-z]/g, c => 'ᴀʙᴄᴅᴇғɢʜɪᴊᴋʟᴍɴᴏᴘǫʀsᴛᴜᴠᴡxʏᴢ'[c.charCodeAt(0) - 97]); // Kapitälchen
 
-// Kanalnamen in Blockschrift: welcome -> 𝗪𝗘𝗟𝗖𝗢𝗠𝗘
-const block = t => !C.blockschrift ? t : t.replace(/[a-z]/gi, c => String.fromCodePoint(0x1D5D4 + c.toUpperCase().charCodeAt(0) - 65)).replace(/[0-9]/g, c => String.fromCodePoint(0x1D7EC + Number(c)));
+// Schrift der Kanalnamen, siehe config.js
+const SCHRIFT = { normal: t => t, klein, fett: t => t.replace(/[a-z]/gi, c => String.fromCodePoint(0x1D5D4 + c.toUpperCase().charCodeAt(0) - 65)).replace(/[0-9]/g, c => String.fromCodePoint(0x1D7EC + Number(c))) };
+const block = t => (SCHRIFT[C.schrift] || SCHRIFT.normal)(t);
 
 // ── Rechte pro Kanal ─────────────────────────────
 function rechte(guild, zugang, voice, posten) {
@@ -122,7 +123,7 @@ async function umbenennen(guild) {
     for (const [key, roh, topic] of b.kanaele) {
       const name = block(roh);
       const c = guild.channels.cache.get(db.kanaele[key]), neu = {}; if (!c) continue;
-      if (c.name !== name && [db.namen[key], ...(ALT.kanaele[key] || [])].some(x => x && gleich(c.name, x))) neu.name = name;
+      if (c.name !== name && [db.namen[key], ...Object.values(SCHRIFT).map(f => f(roh)), ...(ALT.kanaele[key] || [])].some(x => x && gleich(c.name, x))) neu.name = name;
       if (ALT.themen[key] && c.topic === ALT.themen[key]) neu.topic = topic;
       if (Object.keys(neu).length && await c.edit(neu).then(() => true, fehler(c.name)) && neu.name) { db.namen[key] = name; save(); }
     }

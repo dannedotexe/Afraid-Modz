@@ -49,8 +49,8 @@ module.exports = {
   // Bereiche und Kanäle.
   // zugang:  start = alle | lesen = Member liest | schreiben = Member schreibt
   //          kunde / booster = nur diese Rolle | team = nur Team
-  // Kanalnamen hier ganz normal schreiben, der Bot macht daraus Blockschrift (blockschrift: false = normale Schrift)
-  blockschrift: true,
+  // Kanalnamen hier ganz normal schreiben, der Bot wandelt sie um: 'klein' = ᴡᴇʟᴄᴏᴍᴇ | 'fett' = 𝗪𝗘𝗟𝗖𝗢𝗠𝗘 | 'normal' = welcome
+  schrift: 'klein',
   bereiche: [
     { key: 'start', name: '── ✦ 𝕾𝖙𝖆𝖗𝖙 ✦ ──', zugang: 'start',  // Start
       kanaele: [
