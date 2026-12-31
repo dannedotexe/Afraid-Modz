@@ -1,90 +1,246 @@
-// Umstellung auf Englisch: frühere Namen. Der Bot benennt nur um, was auf dem Server noch genau so heißt.
+// Frühere Namen. Der Bot benennt nur um, was auf dem Server noch genau so heißt.
 module.exports = {
-  "kategorien": {
-    "🚪 ─ START": "start",
-    "📌 ─ WICHTIG": "wichtig",
-    "🛒 ─ BESTELLEN": "bestellen",
-    "💬 ─ COMMUNITY": "community",
-    "🕷️ ─ AFRAID MODS": "eigene",
-    "🔫 ─ WAFFEN": "waffen",
-    "🧩 ─ FIVEM MODS": "mods",
-    "🛠️ ─ HILFE": "hilfe",
-    "💎 ─ BOOSTER": "booster",
-    "🔑 ─ KUNDEN": "kunden",
-    "🔊 ─ VOICE": "voice",
-    "🎫 ─ TICKETS": "ticketkat",
-    "🔒 ─ TEAM": "team"
-  },
-  "kanaele": {
-    "willkommen": "👋・willkommen",
-    "regeln": "📜・regeln",
-    "verify": "✅・verify",
-    "news": "📢・ankündigungen",
-    "vorschau": "👀・vorschau",
-    "giveaway": "🎉・giveaways",
-    "partner": "🤝・partner",
-    "preise": "💸・preise",
-    "ticket": "🎫・ticket",
-    "bewertungen": "⭐・bewertungen",
-    "arbeiten": "💼・unsere-arbeiten",
-    "chat": "💬・chat",
-    "media": "📸・media",
-    "modsuche": "🔎・mod-suche",
-    "ideen": "💡・vorschläge",
-    "befehle": "🤖・befehle",
-    "o_redux": "🌑・afraid-redux",
-    "o_revo": "🔫・afraid-revolver",
-    "o_gunpack": "📦・afraid-gunpack",
-    "o_blood": "🩸・afraid-bloodfx",
-    "o_map": "🗺️・afraid-minimap",
-    "o_kleid": "👕・afraid-kleidung",
-    "revolver": "🔫・revolver",
-    "karabiner": "🔫・karabiner",
-    "pistolen": "🔫・pistolen",
-    "schrot": "🔫・schrotflinten",
-    "gunpack": "📦・gunpacks",
-    "sound": "🔊・soundpacks",
-    "redux": "🌍・redux",
-    "citizen": "📁・citizen",
-    "blood": "🩸・bloodfx",
-    "tracer": "✨・tracer",
-    "killfx": "💀・hit-und-kill-effekte",
-    "minimap": "🗺️・minimaps",
-    "hud": "🎨・hud-farben",
-    "himmel": "🌙・himmel-und-timecycle",
-    "strassen": "🛣️・straßen-und-bäume",
-    "kleidung": "👕・kleidung",
-    "pfade": "📂・mod-pfade",
-    "tutorial": "🎬・tutorials",
-    "reshade": "🌈・reshade",
-    "fix": "🔧・fixes",
-    "b_vorschau": "💎・booster-vorschau",
-    "b_mods": "🔒・booster-mods",
-    "paid": "🔑・paid-mods",
-    "warte": "⏳ Warteraum",
-    "talk1": "🔊 Talk 1",
-    "talk2": "🔊 Talk 2",
-    "arbeit": "💼 Arbeitsplatz",
-    "afk": "💤 AFK",
-    "teamchat": "🔒・team-chat",
-    "ticketlog": "📁・ticket-logs"
-  },
-  "themen": {
-    "vorschau": "Einblicke in neue Sachen, bevor sie rauskommen",
-    "bewertungen": "Mit /bewerten könnt ihr eine Bewertung abgeben",
-    "modsuche": "Ihr sucht eine Mod? Schreibt hier rein, was ihr braucht",
-    "b_vorschau": "Das bekommt ihr, wenn ihr den Server boostet"
-  },
-  "rollen": {
-    "owner": "👑 Owner",
-    "manager": "⚔️ Management",
-    "mod": "🛡️ Moderator",
-    "designer": "🎨 Designer",
-    "creator": "🎬 Content Creator",
-    "partner": "🤝 Partner",
-    "vip": "⭐ VIP",
-    "kunde": "💸 Kunde",
-    "booster": "💎 Booster",
-    "member": "🩸 Member"
-  }
+ "kategorien": {
+  "🚪 ─ START": "start",
+  "📌 ─ WICHTIG": "wichtig",
+  "🛒 ─ BESTELLEN": "bestellen",
+  "💬 ─ COMMUNITY": "community",
+  "🕷️ ─ AFRAID MODS": "eigene",
+  "🔫 ─ WAFFEN": "waffen",
+  "🧩 ─ FIVEM MODS": "mods",
+  "🛠️ ─ HILFE": "hilfe",
+  "💎 ─ BOOSTER": "booster",
+  "🔑 ─ KUNDEN": "kunden",
+  "🔊 ─ VOICE": "voice",
+  "🎫 ─ TICKETS": "ticketkat",
+  "🔒 ─ TEAM": "team"
+ },
+ "kanaele": {
+  "willkommen": [
+   "👋・willkommen",
+   "🦋┃welcome"
+  ],
+  "regeln": [
+   "📜・regeln",
+   "📜┃tos"
+  ],
+  "verify": [
+   "✅・verify",
+   "🔐┃verify"
+  ],
+  "news": [
+   "📢・ankündigungen",
+   "📢┃announcements"
+  ],
+  "vorschau": [
+   "👀・vorschau",
+   "👀┃previews"
+  ],
+  "giveaway": [
+   "🎉・giveaways",
+   "🎁┃giveaways"
+  ],
+  "partner": [
+   "🤝・partner",
+   "🤝┃partners"
+  ],
+  "preise": [
+   "💸・preise",
+   "💸┃prices"
+  ],
+  "ticket": [
+   "🎫・ticket",
+   "🎫┃ticket"
+  ],
+  "bewertungen": [
+   "⭐・bewertungen",
+   "⭐┃reviews"
+  ],
+  "arbeiten": [
+   "💼・unsere-arbeiten",
+   "🎨┃our-work"
+  ],
+  "chat": [
+   "💬・chat",
+   "💬┃chat"
+  ],
+  "media": [
+   "📸・media",
+   "📸┃media"
+  ],
+  "modsuche": [
+   "🔎・mod-suche",
+   "🔎┃mod-search"
+  ],
+  "ideen": [
+   "💡・vorschläge",
+   "💡┃suggestions"
+  ],
+  "befehle": [
+   "🤖・befehle",
+   "🤖┃commands"
+  ],
+  "o_redux": [
+   "🌑・afraid-redux",
+   "🦋┃afraid-redux"
+  ],
+  "o_revo": [
+   "🔫・afraid-revolver",
+   "🦋┃afraid-revolver"
+  ],
+  "o_gunpack": [
+   "📦・afraid-gunpack",
+   "🦋┃afraid-gunpack"
+  ],
+  "o_blood": [
+   "🩸・afraid-bloodfx",
+   "🦋┃afraid-bloodfx"
+  ],
+  "o_map": [
+   "🗺️・afraid-minimap",
+   "🦋┃afraid-minimap"
+  ],
+  "o_kleid": [
+   "👕・afraid-kleidung",
+   "🦋┃afraid-clothing"
+  ],
+  "revolver": [
+   "🔫・revolver",
+   "🔫┃revolver"
+  ],
+  "karabiner": [
+   "🔫・karabiner",
+   "🔫┃carbine"
+  ],
+  "pistolen": [
+   "🔫・pistolen",
+   "🔫┃pistols"
+  ],
+  "schrot": [
+   "🔫・schrotflinten",
+   "🔫┃shotguns"
+  ],
+  "gunpack": [
+   "📦・gunpacks",
+   "📦┃gunpacks"
+  ],
+  "sound": [
+   "🔊・soundpacks",
+   "🔊┃soundpacks"
+  ],
+  "redux": [
+   "🌍・redux",
+   "🌌┃redux"
+  ],
+  "citizen": [
+   "📁・citizen",
+   "📁┃citizen"
+  ],
+  "blood": [
+   "🩸・bloodfx",
+   "🩸┃bloodfx"
+  ],
+  "tracer": [
+   "✨・tracer",
+   "✨┃tracer"
+  ],
+  "killfx": [
+   "💀・hit-und-kill-effekte",
+   "💀┃hit-and-kill-effects"
+  ],
+  "minimap": [
+   "🗺️・minimaps",
+   "🧭┃minimaps"
+  ],
+  "hud": [
+   "🎨・hud-farben",
+   "🎨┃hud-colors"
+  ],
+  "himmel": [
+   "🌙・himmel-und-timecycle",
+   "🌙┃sky-and-timecycle"
+  ],
+  "strassen": [
+   "🛣️・straßen-und-bäume",
+   "🌳┃roads-and-trees"
+  ],
+  "kleidung": [
+   "👕・kleidung",
+   "👕┃clothing"
+  ],
+  "pfade": [
+   "📂・mod-pfade",
+   "📂┃mod-paths"
+  ],
+  "tutorial": [
+   "🎬・tutorials",
+   "🎬┃tutorials"
+  ],
+  "reshade": [
+   "🌈・reshade",
+   "🌈┃reshade"
+  ],
+  "fix": [
+   "🔧・fixes",
+   "🔧┃fixes"
+  ],
+  "b_vorschau": [
+   "💎・booster-vorschau",
+   "💎┃booster-preview"
+  ],
+  "b_mods": [
+   "🔒・booster-mods",
+   "🔒┃booster-mods"
+  ],
+  "paid": [
+   "🔑・paid-mods",
+   "🔑┃paid-mods"
+  ],
+  "warte": [
+   "⏳ Warteraum",
+   "⏳┃Waiting Room"
+  ],
+  "talk1": [
+   "🔊 Talk 1",
+   "🔊┃Talk 1"
+  ],
+  "talk2": [
+   "🔊 Talk 2",
+   "🔊┃Talk 2"
+  ],
+  "arbeit": [
+   "💼 Arbeitsplatz",
+   "💼┃Workspace"
+  ],
+  "afk": [
+   "💤 AFK",
+   "💤┃AFK"
+  ],
+  "teamchat": [
+   "🔒・team-chat",
+   "🔒┃team-chat"
+  ],
+  "ticketlog": [
+   "📁・ticket-logs",
+   "📁┃ticket-logs"
+  ]
+ },
+ "themen": {
+  "vorschau": "Einblicke in neue Sachen, bevor sie rauskommen",
+  "bewertungen": "Mit /bewerten könnt ihr eine Bewertung abgeben",
+  "modsuche": "Ihr sucht eine Mod? Schreibt hier rein, was ihr braucht",
+  "b_vorschau": "Das bekommt ihr, wenn ihr den Server boostet"
+ },
+ "rollen": {
+  "owner": "👑 Owner",
+  "manager": "⚔️ Management",
+  "mod": "🛡️ Moderator",
+  "designer": "🎨 Designer",
+  "creator": "🎬 Content Creator",
+  "partner": "🤝 Partner",
+  "vip": "⭐ VIP",
+  "kunde": "💸 Kunde",
+  "booster": "💎 Booster",
+  "member": "🩸 Member"
+ }
 };

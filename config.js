@@ -49,6 +49,8 @@ module.exports = {
   // Bereiche und Kanäle.
   // zugang:  start = alle | lesen = Member liest | schreiben = Member schreibt
   //          kunde / booster = nur diese Rolle | team = nur Team
+  // Kanalnamen hier ganz normal schreiben, der Bot macht daraus Blockschrift (blockschrift: false = normale Schrift)
+  blockschrift: true,
   bereiche: [
     { key: 'start', name: '── ✦ 𝕾𝖙𝖆𝖗𝖙 ✦ ──', zugang: 'start',  // Start
       kanaele: [
@@ -96,11 +98,11 @@ module.exports = {
       ['citizen', '📁┃citizen'],
       ['blood', '🩸┃bloodfx'],
       ['tracer', '✨┃tracer'],
-      ['killfx', '💀┃hit-and-kill-effects'],
+      ['killfx', '💀┃hit-kill-effects'],
       ['minimap', '🧭┃minimaps'],
       ['hud', '🎨┃hud-colors'],
-      ['himmel', '🌙┃sky-and-timecycle'],
-      ['strassen', '🌳┃roads-and-trees'],
+      ['himmel', '🌙┃sky-timecycle'],
+      ['strassen', '🌳┃roads-trees'],
       ['kleidung', '👕┃clothing'] ] },
     { key: 'hilfe', name: '── ✦ 𝕳𝖊𝖑𝖕 ✦ ──', zugang: 'lesen',  // Help
       kanaele: [

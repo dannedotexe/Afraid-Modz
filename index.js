@@ -4,7 +4,7 @@ const C = require('./config'), ALT = require('./umzug');
 const { PermissionFlagsBits: P, ChannelType: CT, EmbedBuilder, ActionRowBuilder: Row, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, AttachmentBuilder, SlashCommandBuilder, MessageFlags } = D;
 
 const ENV = path.join(__dirname, '.env'), DB = path.join(__dirname, 'daten.json');
-let db = { rollen: {}, kanaele: {}, posts: {}, sterne: [], nr: 0 };
+let db = { rollen: {}, kanaele: {}, namen: {}, posts: {}, sterne: [], nr: 0 };
 try { db = { ...db, ...JSON.parse(fs.readFileSync(DB, 'utf8')) }; } catch {}
 for (const [name, key] of Object.entries(ALT.kategorien)) if (db.kanaele['kat_' + name]) { db.kanaele['kat_' + key] ??= db.kanaele['kat_' + name]; delete db.kanaele['kat_' + name]; }
 const save = () => fs.writeFileSync(DB, JSON.stringify(db, null, 2));
@@ -33,6 +33,9 @@ const darfPosten = m => istTeam(m) || C.rollen.filter(r => r.postet).some(r => m
 // Antwort, die nur die Person selbst sieht, als kleine Karte
 const antwort = (i, text) => { const k = karte(null, [text]); return i.reply({ ...k, flags: k.flags | MessageFlags.Ephemeral }); };
 const klein = t => t.toLowerCase().replace(/[a-z]/g, c => 'ᴀʙᴄᴅᴇғɢʜɪᴊᴋʟᴍɴᴏᴘǫʀsᴛᴜᴠᴡxʏᴢ'[c.charCodeAt(0) - 97]); // Kapitälchen
+
+// Kanalnamen in Blockschrift: welcome -> 𝗪𝗘𝗟𝗖𝗢𝗠𝗘
+const block = t => !C.blockschrift ? t : t.replace(/[a-z]/gi, c => String.fromCodePoint(0x1D5D4 + c.toUpperCase().charCodeAt(0) - 65)).replace(/[0-9]/g, c => String.fromCodePoint(0x1D7EC + Number(c)));
 
 // ── Rechte pro Kanal ─────────────────────────────
 function rechte(guild, zugang, voice, posten) {
@@ -64,22 +67,23 @@ async function setup(guild, melde = () => {}) {
     let kat = guild.channels.cache.get(db.kanaele[kk]) || guild.channels.cache.find(c => c.type === CT.GuildCategory && c.name === b.name);
     if (!kat) kat = await guild.channels.create({ name: b.name, type: CT.GuildCategory, permissionOverwrites: rechte(guild, b.zugang, b.voice, b.posten) });
     db.kanaele[kk] = kat.id; save();
-    for (const [key, name, topic, zugang] of b.kanaele) {
+    for (const [key, roh, topic, zugang] of b.kanaele) {
+      const name = block(roh);
       if (guild.channels.cache.has(db.kanaele[key])) continue;
       const da = guild.channels.cache.find(c => c.name === name && c.parentId === kat.id);
       const c = da || await guild.channels.create({ name, type: b.voice ? CT.GuildVoice : CT.GuildText, parent: kat.id, topic: b.voice ? undefined : (topic || undefined), permissionOverwrites: rechte(guild, zugang || b.zugang, b.voice, b.posten) });
-      db.kanaele[key] = c.id; save();
+      db.kanaele[key] = c.id; db.namen[key] = name; save();
     }
   }
   await melde('Posting messages …');
   await absichern(guild);
-  await umbenennen(guild);
   await farben(guild);
   await systemrolle(guild);
   await posts(guild);
   if (!guild.icon) await guild.setIcon(path.join(__dirname, 'bilder', 'icon.png')).catch(() => {});
   await guild.edit({ afkChannel: db.kanaele.afk, afkTimeout: 900 }).catch(() => {});
   await aufraeumen(guild);
+  umbenennen(guild).catch(e => console.error('umbenennen:', e.message));
 }
 
 function inhalte() {
@@ -115,11 +119,12 @@ async function umbenennen(guild) {
   for (const r of C.rollen) { const da = guild.roles.cache.get(db.rollen[r.key]); if (da && ALT.rollen[r.key] && gleich(da.name, ALT.rollen[r.key])) await da.setName(r.name).catch(fehler(da.name)); }
   for (const b of C.bereiche) {
     const kat = guild.channels.cache.get(db.kanaele['kat_' + b.key]); if (kat && gleich(kat.name, katAlt[b.key])) await kat.setName(b.name).catch(fehler(kat.name));
-    for (const [key, name, topic] of b.kanaele) {
+    for (const [key, roh, topic] of b.kanaele) {
+      const name = block(roh);
       const c = guild.channels.cache.get(db.kanaele[key]), neu = {}; if (!c) continue;
-      if (ALT.kanaele[key] && gleich(c.name, ALT.kanaele[key])) neu.name = name;
+      if (c.name !== name && [db.namen[key], ...(ALT.kanaele[key] || [])].some(x => x && gleich(c.name, x))) neu.name = name;
       if (ALT.themen[key] && c.topic === ALT.themen[key]) neu.topic = topic;
-      if (Object.keys(neu).length) await c.edit(neu).catch(fehler(c.name));
+      if (Object.keys(neu).length && await c.edit(neu).then(() => true, fehler(c.name)) && neu.name) { db.namen[key] = name; save(); }
     }
   }
 }
@@ -183,7 +188,7 @@ async function ticketAuf(i, art) {
   try {
     db.nr++; save();
     const perms = [{ id: i.guild.roles.everyone.id, deny: [P.ViewChannel] }, { id: i.user.id, allow: [...LESEN, ...SCHREIBEN] }, { id: i.guild.members.me.id, allow: [...LESEN, ...SCHREIBEN, P.ManageChannels, P.ManageMessages] }, ...teamIds().map(id => ({ id, allow: [...LESEN, ...SCHREIBEN] }))];
-    const c = await i.guild.channels.create({ name: `${t.emoji}┃${t.id}-${String(db.nr).padStart(3, '0')}`, type: CT.GuildText, parent: db.kanaele.kat_ticketkat, topic: `ticket:${i.user.id}:${t.id}`, permissionOverwrites: perms });
+    const c = await i.guild.channels.create({ name: block(`${t.emoji}┃${t.id}-${String(db.nr).padStart(3, '0')}`), type: CT.GuildText, parent: db.kanaele.kat_ticketkat, topic: `ticket:${i.user.id}:${t.id}`, permissionOverwrites: perms });
     await c.send({ content: `${i.user} ${teamIds().map(id => `<@&${id}>`).join(' ')}`, allowedMentions: { users: [i.user.id], roles: teamIds() },
       embeds: [embed().setTitle(`${t.emoji} ${t.name}`).setDescription(`Hey ${i.user}, the team will be with you shortly.\n\n**${t.frage}**`)],
       components: [new Row().addComponents(new ButtonBuilder().setCustomId('claim').setLabel('Claim').setEmoji('🙋').setStyle(ButtonStyle.Secondary), new ButtonBuilder().setCustomId('zu').setLabel('Close').setEmoji('🔒').setStyle(ButtonStyle.Danger))] });
@@ -294,10 +299,12 @@ async function start() {
     for (const g of bot.guilds.cache.values()) await aufraeumen(g).catch(e => console.error('Aufräumen:', e.message));
     for (const g of bot.guilds.cache.values()) {
       await g.roles.fetch(); if (!C.rollen.some(r => g.roles.cache.has(db.rollen[r.key]))) continue; // noch nicht eingerichtet
-      for (const f of [rollenAnlegen, absichern, umbenennen, systemrolle]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
+      for (const f of [rollenAnlegen, absichern, systemrolle]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
     }
     for (const g of bot.guilds.cache.values()) await farben(g).catch(e => console.error('Rollenfarben:', e.message));
     if (Object.keys(db.posts).length) for (const g of bot.guilds.cache.values()) await posts(g).catch(e => console.error('Nachrichten nicht aktualisiert:', e.message)); // neue Bilder und Texte nach einem Update
+    // Zuletzt, weil Discord pro Kanal nur 2 Umbenennungen in 10 Minuten erlaubt und sonst wartet
+    for (const g of bot.guilds.cache.values()) if (g.roles.cache.has(rolle('member'))) await umbenennen(g).catch(e => console.error('umbenennen:', e.message));
     if (bot.guilds.cache.size) console.log('\nSchreib auf deinem Server /setup, um alles einzurichten.');
   }));
   bot.on('guildCreate', sicher(async g => { await g.commands.set(befehle); console.log(`\nBot ist auf "${g.name}". Schreib dort jetzt /setup.`); }));
@@ -312,4 +319,4 @@ async function start() {
   }
 }
 if (require.main === module) start();
-module.exports = { setup, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, systemrolle, absichern, BOT_RECHTE, db };
+module.exports = { setup, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, systemrolle, absichern, block, BOT_RECHTE, db };
