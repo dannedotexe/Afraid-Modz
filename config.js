@@ -53,31 +53,31 @@ module.exports = {
   // Kanalnamen hier ganz normal schreiben, der Bot wandelt sie um: 'klein' = ᴡᴇʟᴄᴏᴍᴇ | 'fett' = 𝗪𝗘𝗟𝗖𝗢𝗠𝗘 | 'normal' = welcome
   schrift: 'klein',
   bereiche: [
-    { key: 'start', name: '── ✦ 𝕾𝖙𝖆𝖗𝖙 ✦ ──', zugang: 'start',  // Start
+    { key: 'start', name: '━━━━ 🔮 sᴛᴀʀᴛ ʜᴇʀᴇ ━━━━', zugang: 'start',  // Start
       kanaele: [
       ['willkommen', '🦋┃welcome'],
       ['regeln', '📜┃tos'],
       ['verify', '🔐┃verify'] ] },
-    { key: 'wichtig', name: '── ✦ 𝕴𝖒𝖕𝖔𝖗𝖙𝖆𝖓𝖙 ✦ ──', zugang: 'lesen',  // Important
+    { key: 'wichtig', name: '━━━━ 📌 ɪɴғᴏʀᴍᴀᴛɪᴏɴ ━━━━', zugang: 'lesen',  // Important
       kanaele: [
       ['news', '📢┃announcements'],
       ['vorschau', '👀┃previews', 'A first look at new stuff before it drops'],
       ['giveaway', '🎁┃giveaways'],
       ['partner', '🤝┃partners'] ] },
-    { key: 'bestellen', name: '── ✦ 𝕺𝖗𝖉𝖊𝖗𝖘 ✦ ──', zugang: 'lesen',  // Orders
+    { key: 'bestellen', name: '━━━━ 🛒 ᴏʀᴅᴇʀs ━━━━', zugang: 'lesen',  // Orders
       kanaele: [
       ['preise', '💸┃prices'],
       ['ticket', '🎫┃ticket'],
       ['bewertungen', '⭐┃reviews', 'Use /review to leave a review'],
       ['arbeiten', '🎨┃our-work'] ] },
-    { key: 'community', name: '── ✦ 𝕮𝖔𝖒𝖒𝖚𝖓𝖎𝖙𝖞 ✦ ──', zugang: 'schreiben',  // Community
+    { key: 'community', name: '━━━━ 💬 ᴄᴏᴍᴍᴜɴɪᴛʏ ━━━━', zugang: 'schreiben',  // Community
       kanaele: [
       ['chat', '💬┃chat'],
       ['media', '📸┃media'],
       ['modsuche', '🔎┃mod-search', 'Looking for a mod? Tell us what you need'],
       ['ideen', '💡┃suggestions'],
       ['befehle', '🤖┃commands'] ] },
-    { key: 'eigene', name: '── ✦ 𝕬𝖋𝖗𝖆𝖎𝖉 𝕸𝖔𝖉𝖘 ✦ ──', zugang: 'lesen', posten: true,  // Afraid Mods
+    { key: 'eigene', name: '━━━━ 🦋 ᴀғʀᴀɪᴅ ᴍᴏᴅs ━━━━', zugang: 'lesen', posten: true,  // Afraid Mods
       kanaele: [
       ['o_redux', '🦋┃afraid-redux'],
       ['o_revo', '🦋┃afraid-revolver'],
@@ -85,7 +85,7 @@ module.exports = {
       ['o_blood', '🦋┃afraid-bloodfx'],
       ['o_map', '🦋┃afraid-minimap'],
       ['o_kleid', '🦋┃afraid-clothing'] ] },
-    { key: 'waffen', name: '── ✦ 𝖂𝖊𝖆𝖕𝖔𝖓𝖘 ✦ ──', zugang: 'lesen', posten: true,  // Weapons
+    { key: 'waffen', name: '━━━━ 🔫 ᴡᴇᴀᴘᴏɴs ━━━━', zugang: 'lesen', posten: true,  // Weapons
       kanaele: [
       ['revolver', '🔫┃revolver'],
       ['karabiner', '🔫┃carbine'],
@@ -93,7 +93,7 @@ module.exports = {
       ['schrot', '🔫┃shotguns'],
       ['gunpack', '📦┃gunpacks'],
       ['sound', '🔊┃soundpacks'] ] },
-    { key: 'mods', name: '── ✦ 𝕱𝖎𝖛𝖊𝕸 𝕸𝖔𝖉𝖘 ✦ ──', zugang: 'lesen', posten: true,  // FiveM Mods
+    { key: 'mods', name: '━━━━ 🧩 ғɪᴠᴇᴍ ᴍᴏᴅs ━━━━', zugang: 'lesen', posten: true,  // FiveM Mods
       kanaele: [
       ['redux', '🌌┃redux'],
       ['citizen', '📁┃citizen'],
@@ -105,29 +105,29 @@ module.exports = {
       ['himmel', '🌙┃sky-timecycle'],
       ['strassen', '🌳┃roads-trees'],
       ['kleidung', '👕┃clothing'] ] },
-    { key: 'hilfe', name: '── ✦ 𝕳𝖊𝖑𝖕 ✦ ──', zugang: 'lesen',  // Help
+    { key: 'hilfe', name: '━━━━ 🔧 ʜᴇʟᴘ ━━━━', zugang: 'lesen',  // Help
       kanaele: [
       ['pfade', '📂┃mod-paths'],
       ['tutorial', '🎬┃tutorials'],
       ['reshade', '🌈┃reshade'],
       ['fix', '🔧┃fixes'] ] },
-    { key: 'booster', name: '── ✦ 𝕭𝖔𝖔𝖘𝖙𝖊𝖗 ✦ ──', zugang: 'lesen',  // Booster
+    { key: 'booster', name: '━━━━ 💎 ʙᴏᴏsᴛᴇʀ ━━━━', zugang: 'lesen',  // Booster
       kanaele: [
       ['b_vorschau', '💎┃booster-preview', 'What you get for boosting the server'],
       ['b_mods', '🔒┃booster-mods', null, 'booster'] ] },
-    { key: 'kunden', name: '── ✦ 𝕮𝖚𝖘𝖙𝖔𝖒𝖊𝖗𝖘 ✦ ──', zugang: 'kunde', posten: true,  // Customers
+    { key: 'kunden', name: '━━━━ 🔑 ᴄᴜsᴛᴏᴍᴇʀs ━━━━', zugang: 'kunde', posten: true,  // Customers
       kanaele: [
       ['paid', '🔑┃paid-mods'] ] },
-    { key: 'voice', name: '── ✦ 𝖁𝖔𝖎𝖈𝖊 ✦ ──', zugang: 'schreiben', voice: true,  // Voice
+    { key: 'voice', name: '━━━━ 🔊 ᴠᴏɪᴄᴇ ━━━━', zugang: 'schreiben', voice: true,  // Voice
       kanaele: [
       ['warte', '⏳┃Waiting Room'],
       ['talk1', '🔊┃Talk 1'],
       ['talk2', '🔊┃Talk 2'],
       ['arbeit', '👑┃Founder Talk', null, 'team'],
       ['afk', '💤┃AFK'] ] },
-    { key: 'ticketkat', name: '── ✦ 𝕿𝖎𝖈𝖐𝖊𝖙𝖘 ✦ ──', zugang: 'team',  // Tickets
+    { key: 'ticketkat', name: '━━━━ 🎫 ᴛɪᴄᴋᴇᴛs ━━━━', zugang: 'team',  // Tickets
       kanaele: [] },
-    { key: 'team', name: '── ✦ 𝕿𝖊𝖆𝖒 ✦ ──', zugang: 'team',  // Team
+    { key: 'team', name: '━━━━ 🔒 ᴛᴇᴀᴍ ━━━━', zugang: 'team',  // Team
       kanaele: [
       ['teamchat', '🔒┃team-chat'],
       ['ticketlog', '📁┃ticket-logs'] ] },
