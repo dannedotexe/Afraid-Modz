@@ -79,7 +79,6 @@ async function setup(guild, melde = () => {}) {
   await melde('Posting messages …');
   await absichern(guild);
   await farben(guild);
-  await systemrolle(guild);
   await posts(guild);
   if (!guild.icon) await guild.setIcon(path.join(__dirname, 'bilder', 'icon.png')).catch(() => {});
   await guild.edit({ afkChannel: db.kanaele.afk, afkTimeout: 900 }).catch(() => {});
@@ -118,6 +117,7 @@ const gleich = (a, b) => (a || '').replace(/\uFE0F/g, '').toLowerCase() === (b |
 async function umbenennen(guild) {
   const fehler = n => e => console.error(`${n} nicht umbenannt:`, e.message), katAlt = Object.fromEntries(Object.entries(ALT.kategorien).map(([a, b]) => [b, a]));
   for (const r of C.rollen) { const da = guild.roles.cache.get(db.rollen[r.key]); if (da && (ALT.rollen[r.key] || []).some(x => gleich(da.name, x))) await da.setName(r.name).catch(fehler(da.name)); }
+  const jobs = []; // gleichzeitig, damit ein Kanal, der auf Discord warten muss, die anderen nicht aufhält
   for (const b of C.bereiche) {
     const kat = guild.channels.cache.get(db.kanaele['kat_' + b.key]); if (kat && gleich(kat.name, katAlt[b.key])) await kat.setName(b.name).catch(fehler(kat.name));
     for (const [key, roh, topic] of b.kanaele) {
@@ -125,9 +125,10 @@ async function umbenennen(guild) {
       const c = guild.channels.cache.get(db.kanaele[key]), neu = {}; if (!c) continue;
       if (c.name !== name && [db.namen[key], ...Object.values(SCHRIFT).map(f => f(roh)), ...(ALT.kanaele[key] || [])].some(x => x && gleich(c.name, x))) neu.name = name;
       if (ALT.themen[key] && c.topic === ALT.themen[key]) neu.topic = topic;
-      if (Object.keys(neu).length && await c.edit(neu).then(() => true, fehler(c.name)) && neu.name) { db.namen[key] = name; save(); }
+      if (Object.keys(neu).length) jobs.push(c.edit(neu).then(() => { if (neu.name) { db.namen[key] = name; save(); } }, fehler(c.name)));
     }
   }
+  await Promise.all(jobs);
 }
 // Ohne Verify sieht man nur den Start-Bereich. Gilt auch für Kanäle, die nicht vom Bot stammen: die sieht danach die Rolle Member.
 async function absichern(guild, nur) {
@@ -140,11 +141,6 @@ async function absichern(guild, nur) {
       await c.permissionOverwrites.edit(guild.roles.everyone.id, { [V]: false }); // zuletzt, damit sich niemand aussperrt
     } catch (e) { console.error(`${c.name} nicht gesperrt:`, e.message); }
   }
-}
-// Alle Bots bekommen die Rolle System
-async function systemrolle(guild) {
-  const id = rolle('system'); if (!id) return;
-  for (const m of (await guild.members.fetch()).values()) if (m.user.bot && !m.roles.cache.has(id)) await m.roles.add(id).catch(e => console.error(`System-Rolle für ${m.user.username}:`, e.message));
 }
 // Bestehende Rollen umfärben, aber nur, wenn noch die frühere Farbe drauf ist (eigene Farben bleiben)
 async function farben(guild) {
@@ -168,6 +164,10 @@ async function posts(guild) {
   }
 }
 async function aufraeumen(guild) {
+  for (const k of C.rollenWeg) { // nur Rollen, die der Bot selbst angelegt hat
+    const da = db.rollen[k] && (await guild.roles.fetch()).get(db.rollen[k]); if (!da || !await da.delete().then(() => true, e => console.error(`Rolle ${da.name} nicht gelöscht:`, e.message))) continue;
+    delete db.rollen[k]; save();
+  }
   for (const k of C.weg) {
     const id = db.kanaele[k]; if (!id) continue;
     const c = await guild.channels.fetch(id).catch(e => e.code === 10003 ? null : undefined);
@@ -270,7 +270,7 @@ async function onInteraction(i) {
 }
 
 async function onJoin(m) {
-  if (m.user.bot) { if (rolle('system')) await m.roles.add(rolle('system')); return; }
+  if (m.user.bot) return;
   const c = m.guild.channels.cache.get(db.kanaele.willkommen); if (!c) return;
   await c.send({ content: `${m}`, files: [bild('welcome.jpg')], embeds: [embed().setTitle(`Welcome to ${C.name}`).setDescription(`Hey ${m}, great to have you here.\n\nRead our <#${db.kanaele.regeln}> and unlock the server in <#${db.kanaele.verify}>.`).setThumbnail(m.user.displayAvatarURL({ size: 256 })).setImage('attachment://welcome.jpg').setFooter({ text: `You are member #${m.guild.memberCount}` })] });
 }
@@ -300,7 +300,7 @@ async function start() {
     for (const g of bot.guilds.cache.values()) await aufraeumen(g).catch(e => console.error('Aufräumen:', e.message));
     for (const g of bot.guilds.cache.values()) {
       await g.roles.fetch(); if (!C.rollen.some(r => g.roles.cache.has(db.rollen[r.key]))) continue; // noch nicht eingerichtet
-      for (const f of [rollenAnlegen, absichern, systemrolle]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
+      for (const f of [rollenAnlegen, absichern]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
     }
     for (const g of bot.guilds.cache.values()) await farben(g).catch(e => console.error('Rollenfarben:', e.message));
     if (Object.keys(db.posts).length) for (const g of bot.guilds.cache.values()) await posts(g).catch(e => console.error('Nachrichten nicht aktualisiert:', e.message)); // neue Bilder und Texte nach einem Update
@@ -320,4 +320,4 @@ async function start() {
   }
 }
 if (require.main === module) start();
-module.exports = { setup, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, systemrolle, absichern, block, BOT_RECHTE, db };
+module.exports = { setup, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, block, BOT_RECHTE, db };

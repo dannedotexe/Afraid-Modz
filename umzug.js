@@ -289,10 +289,6 @@ module.exports = {
   "homie": [
    "🖤┃Homie",
    "✧ ʜᴏᴍɪᴇ"
-  ],
-  "system": [
-   "🤖┃System",
-   "✧ sʏsᴛᴇᴍ"
   ]
  }
 };

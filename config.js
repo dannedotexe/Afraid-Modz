@@ -40,10 +40,10 @@ module.exports = {
     { key: 'booster',    name: 'ʙᴏᴏsᴛᴇʀ',             farbe: 0xf47fff },
     { key: 'homie',      name: 'ʜᴏᴍɪᴇ',               farbe: 0xe8dff5 },
     { key: 'member',     name: 'ᴍᴇᴍʙᴇʀ',              farbe: 0x8a8d93 },
-    { key: 'system',     name: 'sʏsᴛᴇᴍ',              farbe: 0x6f6a80 },  // bekommen alle Bots
   ],
 
   // Frühere Kanäle, die der Bot wieder löscht (nur die, die er selbst angelegt hat)
+  rollenWeg: ['system'],
   weg: ['stat_member', 'stat_online', 'stat_sterne', 'kat_📊 ─ STATISTIK'],
 
   // Bereiche und Kanäle.
