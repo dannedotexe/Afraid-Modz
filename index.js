@@ -65,6 +65,7 @@ async function setup(guild, melde = () => {}) {
     }
   }
   await melde('Nachrichten werden gepostet …');
+  await farben(guild);
   await posts(guild);
   if (!guild.icon) await guild.setIcon(path.join(__dirname, 'bilder', 'icon.png')).catch(() => {});
   await guild.edit({ afkChannel: db.kanaele.afk, afkTimeout: 900 }).catch(() => {});
@@ -83,6 +84,14 @@ function inhalte() {
     pfade: { embeds: [embed().setTitle('📂 Wohin kommen die Dateien?').setDescription('**Ordner öffnen:** Windows-Taste + R drücken und das hier eingeben:\n```%localappdata%\\FiveM\\FiveM.app```\n' + C.pfade.map(([a, b]) => `**${a}**\n\`${b}\``).join('\n\n') + '\n\n**Wichtig:** FiveM vorher ganz schließen. Pro Sache nur eine Mod reinlegen, also zum Beispiel nicht zwei Minimaps gleichzeitig.')] },
     b_vorschau: { embeds: [embed().setTitle('💎 Server boosten').setDescription(`Mit einem Boost bekommst du:\n\n• Zugang zu ${kanal('b_mods')}\n• die Rolle <@&${rolle('booster')}>\n• neue Sachen vor allen anderen`)] },
   };
+}
+// Bestehende Rollen umfärben, aber nur, wenn noch die frühere Farbe drauf ist (eigene Farben bleiben)
+async function farben(guild) {
+  await guild.roles.fetch();
+  for (const r of C.rollen) {
+    const da = r.alt !== undefined && guild.roles.cache.get(db.rollen[r.key]);
+    if (da && da.colors.primaryColor === r.alt) await da.setColors({ primaryColor: r.farbe }).catch(e => console.error(`Farbe von ${r.name} nicht geändert:`, e.message));
+  }
 }
 async function posts(guild) {
   for (const [k, inhalt] of Object.entries(inhalte())) {
@@ -215,6 +224,7 @@ async function start() {
     else console.log('\nEinladungslink:');
     console.log(`https://discord.com/oauth2/authorize?client_id=${bot.user.id}&scope=bot+applications.commands&permissions=${new D.PermissionsBitField(BOT_RECHTE).bitfield}`);
     for (const g of bot.guilds.cache.values()) await g.commands.set(befehle);
+    for (const g of bot.guilds.cache.values()) await farben(g).catch(e => console.error('Rollenfarben:', e.message));
     if (Object.keys(db.posts).length) for (const g of bot.guilds.cache.values()) await posts(g).catch(e => console.error('Nachrichten nicht aktualisiert:', e.message)); // neue Bilder und Texte nach einem Update
     if (bot.guilds.cache.size) console.log('\nSchreib auf deinem Server /setup, um alles einzurichten.');
     setInterval(() => bot.guilds.cache.forEach(g => db.kanaele.stat_member && stats(g).catch(() => {})), 10 * 60e3);
@@ -229,4 +239,4 @@ async function start() {
   }
 }
 if (require.main === module) start();
-module.exports = { setup, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, BOT_RECHTE, db };
+module.exports = { setup, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, BOT_RECHTE, db };

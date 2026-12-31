@@ -25,11 +25,11 @@ module.exports = {
     ['Käufe nur im Ticket', 'Das Team schreibt euch nie zuerst privat wegen Geld an.'],
   ],
 
-  // Rollen von oben nach unten. team: true = sieht Tickets und Team-Bereich
+  // Rollen von oben nach unten. team: true = sieht Tickets und Team-Bereich, alt = frühere Farbe, wird automatisch ersetzt
   rollen: [
-    { key: 'owner',    name: '👑 Owner',           farbe: 0xa30f1b, team: true },
-    { key: 'manager',  name: '⚔️ Management',      farbe: 0xc2414b, team: true },
-    { key: 'mod',      name: '🛡️ Moderator',       farbe: 0xe0777f, team: true, mod: true },
+    { key: 'owner',    name: '👑 Owner',           farbe: 0x8a63d8, alt: 0xa30f1b, team: true },
+    { key: 'manager',  name: '⚔️ Management',      farbe: 0xa688e0, alt: 0xc2414b, team: true },
+    { key: 'mod',      name: '🛡️ Moderator',       farbe: 0xc3b1ec, alt: 0xe0777f, team: true, mod: true },
     { key: 'designer', name: '🎨 Designer',        farbe: 0xd9d9de, postet: true },
     { key: 'creator',  name: '🎬 Content Creator', farbe: 0xb388ff },
     { key: 'partner',  name: '🤝 Partner',         farbe: 0x7f8c9b },
