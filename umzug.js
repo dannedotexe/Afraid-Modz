@@ -234,19 +234,23 @@ module.exports = {
  "rollen": {
   "owner": [
    "👑 Owner",
-   "👑┃Owner"
+   "👑┃Owner",
+   "✦ 𝕺𝖜𝖓𝖊𝖗"
   ],
   "manager": [
    "⚔️ Management",
-   "⚔️┃Management"
+   "⚔️┃Management",
+   "✦ 𝕸𝖆𝖓𝖆𝖌𝖊𝖒𝖊𝖓𝖙"
   ],
   "mod": [
    "🛡️ Moderator",
-   "🛡️┃Moderator"
+   "🛡️┃Moderator",
+   "✦ 𝕸𝖔𝖉𝖊𝖗𝖆𝖙𝖔𝖗"
   ],
   "designer": [
    "🎨 Designer",
-   "🎨┃Designer"
+   "🎨┃Designer",
+   "✦ 𝕯𝖊𝖘𝖎𝖌𝖓𝖊𝖗"
   ],
   "creator": [
    "🎬 Content Creator",

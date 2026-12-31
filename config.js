@@ -29,10 +29,10 @@ module.exports = {
 
   // Rollen von oben nach unten. team: true = sieht Tickets und Team-Bereich, alt = frühere Farbe, wird automatisch ersetzt
   rollen: [
-    { key: 'owner',      name: '✦ 𝕺𝖜𝖓𝖊𝖗',             farbe: 0x8a63d8, alt: 0xa30f1b, team: true },
-    { key: 'manager',    name: '✦ 𝕸𝖆𝖓𝖆𝖌𝖊𝖒𝖊𝖓𝖙',        farbe: 0xa688e0, alt: 0xc2414b, team: true },
-    { key: 'mod',        name: '✦ 𝕸𝖔𝖉𝖊𝖗𝖆𝖙𝖔𝖗',         farbe: 0xc3b1ec, alt: 0xe0777f, team: true, mod: true },
-    { key: 'designer',   name: '✦ 𝕯𝖊𝖘𝖎𝖌𝖓𝖊𝖗',          farbe: 0xd9d9de, postet: true },
+    { key: 'owner',      name: '✦ ᴏᴡɴᴇʀ',             farbe: 0x8a63d8, alt: 0xa30f1b, team: true },
+    { key: 'manager',    name: '✦ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ',        farbe: 0xa688e0, alt: 0xc2414b, team: true },
+    { key: 'mod',        name: '✦ ᴍᴏᴅᴇʀᴀᴛᴏʀ',         farbe: 0xc3b1ec, alt: 0xe0777f, team: true, mod: true },
+    { key: 'designer',   name: '✦ ᴅᴇsɪɢɴᴇʀ',          farbe: 0xd9d9de, postet: true },
     { key: 'creator',    name: '✧ ᴄᴏɴᴛᴇɴᴛ ᴄʀᴇᴀᴛᴏʀ',   farbe: 0xb388ff },
     { key: 'partner',    name: '✧ ᴘᴀʀᴛɴᴇʀ',           farbe: 0x7f8c9b },
     { key: 'vip',        name: '✧ ᴠɪᴘ',               farbe: 0xe6c35c },
