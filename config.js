@@ -5,38 +5,42 @@ module.exports = {
   name: 'Afraid Modz',
   farbe: 0xb9a7e0,
 
-  // Preisliste (steht im Kanal "preise"). Einfach die Preise eintragen.
+  // Preisliste (Kanal "prices"). Einfach die Preise eintragen.
   preise: [
-    ['Redux (komplett)', 'auf Anfrage'],
-    ['Gunpack', 'auf Anfrage'],
-    ['Revolver / einzelne Waffe', 'auf Anfrage'],
-    ['Minimap', 'auf Anfrage'],
-    ['BloodFX / Tracer', 'auf Anfrage'],
-    ['Kleidung', 'auf Anfrage'],
+    ['Redux (full)', 'on request'],
+    ['Gunpack', 'on request'],
+    ['Revolver / single weapon', 'on request'],
+    ['Minimap', 'on request'],
+    ['BloodFX / Tracer', 'on request'],
+    ['Clothing', 'on request'],
   ],
 
-  regeln: [
-    ['Respekt', 'Kein Beleidigen, kein Hass, keine Diskriminierung.'],
-    ['Kein Spam', 'Keine Massen-Nachrichten und kein unnötiges Pingen.'],
-    ['Keine Werbung', 'Andere Server und Shops nur nach Absprache mit dem Team.'],
-    ['Unsere Mods', 'Nicht weiterverkaufen und nicht als eure eigenen ausgeben.'],
-    ['Fremde Mods', 'Postet nur Mods, die ihr posten dürft, und nennt den Ersteller.'],
-    ['Keine Cheats', 'Keine Cheats, Exploits oder Range-Mods. Wer sowas postet, fliegt.'],
-    ['Käufe nur im Ticket', 'Das Team schreibt euch nie zuerst privat wegen Geld an.'],
+  // Terms of Service (Kanal "tos"): Einleitung und Paragrafen
+  tosStart: 'By joining this server, opening a ticket or buying from us, you agree to the terms below. Please read them first.',
+  tos: [
+    ['Respect', 'No insults, no hate and no discrimination.'],
+    ['No spam', 'No mass messages and no unnecessary pings.'],
+    ['No advertising', 'Other servers and shops only if you have agreed it with the team first.'],
+    ['Our mods', 'Do not resell, reupload or claim them as your own.'],
+    ['Mods by others', 'Only post mods you are allowed to share, and always credit the creator.'],
+    ['No cheats', 'No cheats, exploits or range mods. Posting them gets you banned.'],
+    ['Purchases', 'We only sell through tickets. The team will never DM you first about money.'],
   ],
 
   // Rollen von oben nach unten. team: true = sieht Tickets und Team-Bereich, alt = frühere Farbe, wird automatisch ersetzt
   rollen: [
-    { key: 'owner',    name: '👑 Owner',           farbe: 0x8a63d8, alt: 0xa30f1b, team: true },
-    { key: 'manager',  name: '⚔️ Management',      farbe: 0xa688e0, alt: 0xc2414b, team: true },
-    { key: 'mod',      name: '🛡️ Moderator',       farbe: 0xc3b1ec, alt: 0xe0777f, team: true, mod: true },
-    { key: 'designer', name: '🎨 Designer',        farbe: 0xd9d9de, postet: true },
-    { key: 'creator',  name: '🎬 Content Creator', farbe: 0xb388ff },
-    { key: 'partner',  name: '🤝 Partner',         farbe: 0x7f8c9b },
-    { key: 'vip',      name: '⭐ VIP',             farbe: 0xe6c35c },
-    { key: 'kunde',    name: '💸 Kunde',           farbe: 0x6fbf8b },
-    { key: 'booster',  name: '💎 Booster',         farbe: 0xf47fff },
-    { key: 'member',   name: '🩸 Member',          farbe: 0x8a8d93 },
+    { key: 'owner',    name: '👑┃Owner',              farbe: 0x8a63d8, alt: 0xa30f1b, team: true },
+    { key: 'manager',  name: '⚔️┃Management',        farbe: 0xa688e0, alt: 0xc2414b, team: true },
+    { key: 'mod',      name: '🛡️┃Moderator',         farbe: 0xc3b1ec, alt: 0xe0777f, team: true, mod: true },
+    { key: 'designer', name: '🎨┃Designer',           farbe: 0xd9d9de, postet: true },
+    { key: 'creator',  name: '🎬┃Content Creator',    farbe: 0xb388ff },
+    { key: 'partner',  name: '🤝┃Partner',            farbe: 0x7f8c9b },
+    { key: 'vip',      name: '⭐┃VIP',                farbe: 0xe6c35c },
+    { key: 'kunde',    name: '💸┃Customer',           farbe: 0x6fbf8b },
+    { key: 'booster',  name: '💎┃Booster',            farbe: 0xf47fff },
+    { key: 'homie',    name: '🖤┃Homie',            farbe: 0xe8dff5 },
+    { key: 'member',   name: '🦋┃Member',             farbe: 0x8a8d93 },
+    { key: 'system',   name: '🤖┃System',           farbe: 0x6f6a80 },  // bekommen alle Bots
   ],
 
   // Frühere Kanäle, die der Bot wieder löscht (nur die, die er selbst angelegt hat)
@@ -46,51 +50,99 @@ module.exports = {
   // zugang:  start = alle | lesen = Member liest | schreiben = Member schreibt
   //          kunde / booster = nur diese Rolle | team = nur Team
   bereiche: [
-    { name: '🚪 ─ START', zugang: 'start', kanaele: [
-      ['willkommen', '👋・willkommen'], ['regeln', '📜・regeln'], ['verify', '✅・verify'] ] },
-    { name: '📌 ─ WICHTIG', zugang: 'lesen', kanaele: [
-      ['news', '📢・ankündigungen'], ['vorschau', '👀・vorschau', 'Einblicke in neue Sachen, bevor sie rauskommen'],
-      ['giveaway', '🎉・giveaways'], ['partner', '🤝・partner'] ] },
-    { name: '🛒 ─ BESTELLEN', zugang: 'lesen', kanaele: [
-      ['preise', '💸・preise'], ['ticket', '🎫・ticket'], ['bewertungen', '⭐・bewertungen', 'Mit /bewerten könnt ihr eine Bewertung abgeben'],
-      ['arbeiten', '💼・unsere-arbeiten'] ] },
-    { name: '💬 ─ COMMUNITY', zugang: 'schreiben', kanaele: [
-      ['chat', '💬・chat'], ['media', '📸・media'], ['modsuche', '🔎・mod-suche', 'Ihr sucht eine Mod? Schreibt hier rein, was ihr braucht'],
-      ['ideen', '💡・vorschläge'], ['befehle', '🤖・befehle'] ] },
-    { name: '🕷️ ─ AFRAID MODS', zugang: 'lesen', posten: true, kanaele: [
-      ['o_redux', '🌑・afraid-redux'], ['o_revo', '🔫・afraid-revolver'], ['o_gunpack', '📦・afraid-gunpack'],
-      ['o_blood', '🩸・afraid-bloodfx'], ['o_map', '🗺️・afraid-minimap'], ['o_kleid', '👕・afraid-kleidung'] ] },
-    { name: '🔫 ─ WAFFEN', zugang: 'lesen', posten: true, kanaele: [
-      ['revolver', '🔫・revolver'], ['karabiner', '🔫・karabiner'], ['pistolen', '🔫・pistolen'], ['schrot', '🔫・schrotflinten'],
-      ['gunpack', '📦・gunpacks'], ['sound', '🔊・soundpacks'] ] },
-    { name: '🧩 ─ FIVEM MODS', zugang: 'lesen', posten: true, kanaele: [
-      ['redux', '🌍・redux'], ['citizen', '📁・citizen'], ['blood', '🩸・bloodfx'], ['tracer', '✨・tracer'], ['killfx', '💀・hit-und-kill-effekte'],
-      ['minimap', '🗺️・minimaps'], ['hud', '🎨・hud-farben'], ['himmel', '🌙・himmel-und-timecycle'], ['strassen', '🛣️・straßen-und-bäume'],
-      ['kleidung', '👕・kleidung'] ] },
-    { name: '🛠️ ─ HILFE', zugang: 'lesen', kanaele: [
-      ['pfade', '📂・mod-pfade'], ['tutorial', '🎬・tutorials'], ['reshade', '🌈・reshade'], ['fix', '🔧・fixes'] ] },
-    { name: '💎 ─ BOOSTER', zugang: 'lesen', kanaele: [
-      ['b_vorschau', '💎・booster-vorschau', 'Das bekommt ihr, wenn ihr den Server boostet'], ['b_mods', '🔒・booster-mods', null, 'booster'] ] },
-    { name: '🔑 ─ KUNDEN', zugang: 'kunde', posten: true, kanaele: [ ['paid', '🔑・paid-mods'] ] },
-    { name: '🔊 ─ VOICE', zugang: 'schreiben', voice: true, kanaele: [
-      ['warte', '⏳ Warteraum'], ['talk1', '🔊 Talk 1'], ['talk2', '🔊 Talk 2'], ['arbeit', '💼 Arbeitsplatz', null, 'team'], ['afk', '💤 AFK'] ] },
-    { name: '🎫 ─ TICKETS', key: 'ticketkat', zugang: 'team', kanaele: [] },
-    { name: '🔒 ─ TEAM', zugang: 'team', kanaele: [ ['teamchat', '🔒・team-chat'], ['ticketlog', '📁・ticket-logs'] ] },
+    { key: 'start', name: '── ✦ 𝕾𝖙𝖆𝖗𝖙 ✦ ──', zugang: 'start',  // Start
+      kanaele: [
+      ['willkommen', '🦋┃welcome'],
+      ['regeln', '📜┃tos'],
+      ['verify', '🔐┃verify'] ] },
+    { key: 'wichtig', name: '── ✦ 𝕴𝖒𝖕𝖔𝖗𝖙𝖆𝖓𝖙 ✦ ──', zugang: 'lesen',  // Important
+      kanaele: [
+      ['news', '📢┃announcements'],
+      ['vorschau', '👀┃previews', 'A first look at new stuff before it drops'],
+      ['giveaway', '🎁┃giveaways'],
+      ['partner', '🤝┃partners'] ] },
+    { key: 'bestellen', name: '── ✦ 𝕺𝖗𝖉𝖊𝖗𝖘 ✦ ──', zugang: 'lesen',  // Orders
+      kanaele: [
+      ['preise', '💸┃prices'],
+      ['ticket', '🎫┃ticket'],
+      ['bewertungen', '⭐┃reviews', 'Use /review to leave a review'],
+      ['arbeiten', '🎨┃our-work'] ] },
+    { key: 'community', name: '── ✦ 𝕮𝖔𝖒𝖒𝖚𝖓𝖎𝖙𝖞 ✦ ──', zugang: 'schreiben',  // Community
+      kanaele: [
+      ['chat', '💬┃chat'],
+      ['media', '📸┃media'],
+      ['modsuche', '🔎┃mod-search', 'Looking for a mod? Tell us what you need'],
+      ['ideen', '💡┃suggestions'],
+      ['befehle', '🤖┃commands'] ] },
+    { key: 'eigene', name: '── ✦ 𝕬𝖋𝖗𝖆𝖎𝖉 𝕸𝖔𝖉𝖘 ✦ ──', zugang: 'lesen', posten: true,  // Afraid Mods
+      kanaele: [
+      ['o_redux', '🦋┃afraid-redux'],
+      ['o_revo', '🦋┃afraid-revolver'],
+      ['o_gunpack', '🦋┃afraid-gunpack'],
+      ['o_blood', '🦋┃afraid-bloodfx'],
+      ['o_map', '🦋┃afraid-minimap'],
+      ['o_kleid', '🦋┃afraid-clothing'] ] },
+    { key: 'waffen', name: '── ✦ 𝖂𝖊𝖆𝖕𝖔𝖓𝖘 ✦ ──', zugang: 'lesen', posten: true,  // Weapons
+      kanaele: [
+      ['revolver', '🔫┃revolver'],
+      ['karabiner', '🔫┃carbine'],
+      ['pistolen', '🔫┃pistols'],
+      ['schrot', '🔫┃shotguns'],
+      ['gunpack', '📦┃gunpacks'],
+      ['sound', '🔊┃soundpacks'] ] },
+    { key: 'mods', name: '── ✦ 𝕱𝖎𝖛𝖊𝕸 𝕸𝖔𝖉𝖘 ✦ ──', zugang: 'lesen', posten: true,  // FiveM Mods
+      kanaele: [
+      ['redux', '🌌┃redux'],
+      ['citizen', '📁┃citizen'],
+      ['blood', '🩸┃bloodfx'],
+      ['tracer', '✨┃tracer'],
+      ['killfx', '💀┃hit-and-kill-effects'],
+      ['minimap', '🧭┃minimaps'],
+      ['hud', '🎨┃hud-colors'],
+      ['himmel', '🌙┃sky-and-timecycle'],
+      ['strassen', '🌳┃roads-and-trees'],
+      ['kleidung', '👕┃clothing'] ] },
+    { key: 'hilfe', name: '── ✦ 𝕳𝖊𝖑𝖕 ✦ ──', zugang: 'lesen',  // Help
+      kanaele: [
+      ['pfade', '📂┃mod-paths'],
+      ['tutorial', '🎬┃tutorials'],
+      ['reshade', '🌈┃reshade'],
+      ['fix', '🔧┃fixes'] ] },
+    { key: 'booster', name: '── ✦ 𝕭𝖔𝖔𝖘𝖙𝖊𝖗 ✦ ──', zugang: 'lesen',  // Booster
+      kanaele: [
+      ['b_vorschau', '💎┃booster-preview', 'What you get for boosting the server'],
+      ['b_mods', '🔒┃booster-mods', null, 'booster'] ] },
+    { key: 'kunden', name: '── ✦ 𝕮𝖚𝖘𝖙𝖔𝖒𝖊𝖗𝖘 ✦ ──', zugang: 'kunde', posten: true,  // Customers
+      kanaele: [
+      ['paid', '🔑┃paid-mods'] ] },
+    { key: 'voice', name: '── ✦ 𝖁𝖔𝖎𝖈𝖊 ✦ ──', zugang: 'schreiben', voice: true,  // Voice
+      kanaele: [
+      ['warte', '⏳┃Waiting Room'],
+      ['talk1', '🔊┃Talk 1'],
+      ['talk2', '🔊┃Talk 2'],
+      ['arbeit', '💼┃Workspace', null, 'team'],
+      ['afk', '💤┃AFK'] ] },
+    { key: 'ticketkat', name: '── ✦ 𝕿𝖎𝖈𝖐𝖊𝖙𝖘 ✦ ──', zugang: 'team',  // Tickets
+      kanaele: [] },
+    { key: 'team', name: '── ✦ 𝕿𝖊𝖆𝖒 ✦ ──', zugang: 'team',  // Team
+      kanaele: [
+      ['teamchat', '🔒┃team-chat'],
+      ['ticketlog', '📁┃ticket-logs'] ] },
   ],
 
   tickets: [
-    { id: 'kauf',      emoji: '🛒', name: 'Kaufen',        info: 'Du willst etwas bestellen',        frage: 'Was möchtest du kaufen, und wie möchtest du bezahlen?' },
-    { id: 'support',   emoji: '🔧', name: 'Hilfe',         info: 'Etwas funktioniert nicht',         frage: 'Welche Mod ist es, und was passiert genau? Am besten mit Screenshot.' },
-    { id: 'partner',   emoji: '🤝', name: 'Partnerschaft', info: 'Du willst Partner werden',         frage: 'Wie heißt dein Server, und wie viele Mitglieder hat er?' },
-    { id: 'bewerbung', emoji: '📝', name: 'Bewerbung',     info: 'Du willst ins Team',               frage: 'Wofür bewirbst du dich, und was hast du schon gemacht?' },
+    { id: 'buy',     emoji: '🛒', name: 'Buy',         info: 'You want to order something',   frage: 'What would you like to buy, and how would you like to pay?' },
+    { id: 'help',    emoji: '🔧', name: 'Support',     info: 'Something is not working',      frage: 'Which mod is it, and what exactly happens? A screenshot helps a lot.' },
+    { id: 'partner', emoji: '🤝', name: 'Partnership', info: 'You want to become a partner',  frage: 'What is your server called, and how many members does it have?' },
+    { id: 'apply',   emoji: '📝', name: 'Application', info: 'You want to join the team',     frage: 'What are you applying for, and what have you done so far?' },
   ],
 
-  // Text im Kanal "mod-pfade"
+  // Text im Kanal "mod-paths"
   pfade: [
-    ['Mod-Dateien (.rpf)', 'FiveM Application Data\\mods'],
+    ['Mod files (.rpf)', 'FiveM Application Data\\mods'],
     ['BloodFX (.dat)', 'citizen\\common\\data\\effects'],
-    ['Hit-Effekte', 'citizen\\platform\\textures'],
-    ['Kill-Effekte', 'citizen\\common\\data\\timecycle'],
-    ['HUD-Farben und Minimap', 'citizen\\common\\data\\ui'],
+    ['Hit effects', 'citizen\\platform\\textures'],
+    ['Kill effects', 'citizen\\common\\data\\timecycle'],
+    ['HUD colors and minimap', 'citizen\\common\\data\\ui'],
   ],
 };
