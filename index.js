@@ -85,7 +85,7 @@ function inhalte() {
   const kanal = k => `<#${db.kanaele[k]}>`;
   return {
     regeln: karte('tos.jpg', [`# Terms of Service\n${C.tosStart}`, ...C.tos.map(([t, x], i) => `**§${i + 1} · ${t}**\n${x}`)]),
-    verify: karte('verify.jpg', [`# Verify here\nClick the button below to get access to the server. By verifying you accept our ${kanal('regeln')}.\n\n> ✓ ${klein('Access to our mods and community')}\n> ✓ ${klein('Tickets, giveaways and reviews')}\n> ✓ ${klein('Takes one click')}\n\n-# ${C.name} verification`],
+    verify: karte('verify.jpg', [`# Verify here\nClick the button below to get access to the server.\n\n> ✓ ${klein('Access to our mods and community')}\n> ✓ ${klein('Tickets, giveaways and reviews')}\n> ✓ ${klein('Takes one click')}`, `**By clicking Verify, you accept our Terms of Service:** ${kanal('regeln')}`],
       new ButtonBuilder().setCustomId('verify').setLabel('Verify').setEmoji(logo).setStyle(ButtonStyle.Secondary)),
     preise: karte('prices.jpg', ['# Prices\n' + C.preise.map(([a, b]) => `**${a}** · ${b}`).join('\n'), `Ready to order? Open a ticket in ${kanal('ticket')}.`]),
     ticket: karte('tickets.jpg', ['# Orders & Support\nPick a topic below. We will open a private channel that only you and the team can see.'],
