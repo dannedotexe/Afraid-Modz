@@ -215,6 +215,7 @@ async function start() {
     else console.log('\nEinladungslink:');
     console.log(`https://discord.com/oauth2/authorize?client_id=${bot.user.id}&scope=bot+applications.commands&permissions=${new D.PermissionsBitField(BOT_RECHTE).bitfield}`);
     for (const g of bot.guilds.cache.values()) await g.commands.set(befehle);
+    if (Object.keys(db.posts).length) for (const g of bot.guilds.cache.values()) await posts(g).catch(e => console.error('Nachrichten nicht aktualisiert:', e.message)); // neue Bilder und Texte nach einem Update
     if (bot.guilds.cache.size) console.log('\nSchreib auf deinem Server /setup, um alles einzurichten.');
     setInterval(() => bot.guilds.cache.forEach(g => db.kanaele.stat_member && stats(g).catch(() => {})), 10 * 60e3);
   }));
@@ -228,4 +229,4 @@ async function start() {
   }
 }
 if (require.main === module) start();
-module.exports = { setup, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, BOT_RECHTE, db };
+module.exports = { setup, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, BOT_RECHTE, db };
