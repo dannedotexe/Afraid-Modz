@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────
 module.exports = {
   name: 'Afraid Modz',
-  farbe: 0xa30f1b,
+  farbe: 0xb9a7e0,
 
   // Preisliste (steht im Kanal "preise"). Einfach die Preise eintragen.
   preise: [
