@@ -13,6 +13,7 @@ const save = () => fs.writeFileSync(DB, JSON.stringify(db, null, 2));
 const BOT_RECHTE = [P.ManageGuild, P.ManageRoles, P.ManageChannels, P.ViewChannel, P.SendMessages, P.SendMessagesInThreads, P.EmbedLinks, P.AttachFiles, P.ReadMessageHistory,
   P.ManageMessages, P.MentionEveryone, P.AddReactions, P.UseExternalEmojis, P.UseApplicationCommands, P.Connect, P.Speak, P.Stream, P.ModerateMembers, P.KickMembers, P.MoveMembers, P.MuteMembers];
 const LESEN = [P.ViewChannel, P.ReadMessageHistory], SCHREIBEN = [P.SendMessages, P.AttachFiles, P.EmbedLinks, P.AddReactions, P.UseApplicationCommands], REDEN = [P.Connect, P.Speak, P.Stream];
+const VOICERECHTE = [P.ViewChannel, ...REDEN, P.MoveMembers, P.MuteMembers];
 const MODRECHTE = [P.ManageMessages, P.ModerateMembers, P.KickMembers, P.MoveMembers, P.MuteMembers];
 
 const bild = n => new AttachmentBuilder(path.join(__dirname, 'bilder', n));
@@ -50,6 +51,7 @@ function rechte(guild, zugang, voice, posten) {
     if (zugang === 'schreiben') add(rolle('member'), voice ? [P.ViewChannel, ...REDEN] : [...LESEN, ...SCHREIBEN]);
     if (zugang === 'kunde' || zugang === 'booster') add(rolle(zugang), LESEN, nurLesen);
   }
+  if (voice && zugang === 'schreiben') C.rollen.filter(r => r.voice).forEach(r => add(rolle(r.key), VOICERECHTE));
   if (posten) C.rollen.filter(r => r.postet).forEach(r => add(rolle(r.key), [...LESEN, ...SCHREIBEN]));
   teamIds().forEach(id => add(id, voice ? [P.ViewChannel, ...REDEN] : [...LESEN, ...SCHREIBEN]));
   add(guild.members.me.id, voice ? [P.ViewChannel, P.Connect, P.ManageChannels] : [...LESEN, ...SCHREIBEN, P.ManageChannels, P.ManageMessages]);
@@ -78,6 +80,7 @@ async function setup(guild, melde = () => {}) {
   }
   await melde('Posting messages …');
   await absichern(guild);
+  await voicerechte(guild);
   await farben(guild);
   await posts(guild);
   if (!guild.icon) await guild.setIcon(path.join(__dirname, 'bilder', 'icon.png')).catch(() => {});
@@ -140,6 +143,14 @@ async function absichern(guild, nur) {
       for (const id of [guild.members.me.id, ...teamIds(), ...(['lesen', 'schreiben', undefined].includes(art[c.id]) ? [member] : [])]) await c.permissionOverwrites.edit(id, { [V]: true });
       await c.permissionOverwrites.edit(guild.roles.everyone.id, { [V]: false }); // zuletzt, damit sich niemand aussperrt
     } catch (e) { console.error(`${c.name} nicht gesperrt:`, e.message); }
+  }
+}
+// Voice-Rechte in schon bestehenden Talks nachtragen, pro Kanal nur einmal (spätere eigene Änderungen bleiben)
+async function voicerechte(guild) {
+  db.voiceFertig ??= {};
+  for (const b of C.bereiche.filter(b => b.voice)) for (const [k, zugang] of [['kat_' + b.key, b.zugang], ...b.kanaele.map(x => [x[0], x[3] || b.zugang])]) for (const r of C.rollen.filter(r => r.voice)) {
+    const c = guild.channels.cache.get(db.kanaele[k]), id = rolle(r.key); if (!c || !id || zugang !== 'schreiben' || db.voiceFertig[c.id + id]) continue;
+    if (await c.permissionOverwrites.edit(id, { ViewChannel: true, Connect: true, Speak: true, Stream: true, MoveMembers: true, MuteMembers: true }).then(() => true, e => console.error(`Voice-Rechte in ${c.name}:`, e.message))) { db.voiceFertig[c.id + id] = true; save(); }
   }
 }
 // Bestehende Rollen umfärben, aber nur, wenn noch die frühere Farbe drauf ist (eigene Farben bleiben)
@@ -300,7 +311,7 @@ async function start() {
     for (const g of bot.guilds.cache.values()) await aufraeumen(g).catch(e => console.error('Aufräumen:', e.message));
     for (const g of bot.guilds.cache.values()) {
       await g.roles.fetch(); if (!C.rollen.some(r => g.roles.cache.has(db.rollen[r.key]))) continue; // noch nicht eingerichtet
-      for (const f of [rollenAnlegen, absichern]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
+      for (const f of [rollenAnlegen, absichern, voicerechte]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
     }
     for (const g of bot.guilds.cache.values()) await farben(g).catch(e => console.error('Rollenfarben:', e.message));
     if (Object.keys(db.posts).length) for (const g of bot.guilds.cache.values()) await posts(g).catch(e => console.error('Nachrichten nicht aktualisiert:', e.message)); // neue Bilder und Texte nach einem Update
@@ -320,4 +331,4 @@ async function start() {
   }
 }
 if (require.main === module) start();
-module.exports = { setup, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, block, BOT_RECHTE, db };
+module.exports = { setup, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, block, BOT_RECHTE, db };

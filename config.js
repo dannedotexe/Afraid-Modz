@@ -27,7 +27,7 @@ module.exports = {
     ['Purchases', 'We only sell through tickets. The team will never DM you first about money.'],
   ],
 
-  // Rollen von oben nach unten. team: true = sieht Tickets und Team-Bereich, alt = frühere Farbe, wird automatisch ersetzt
+  // Rollen von oben nach unten. team: true = sieht Tickets und Team-Bereich, voice: true = darf in den Talks verschieben und stummschalten, alt = frühere Farbe, wird automatisch ersetzt
   rollen: [
     { key: 'owner',      name: 'ᴏᴡɴᴇʀ',               farbe: 0x8a63d8, alt: 0xa30f1b, team: true },
     { key: 'manager',    name: 'ᴍᴀɴᴀɢᴇᴍᴇɴᴛ',          farbe: 0xa688e0, alt: 0xc2414b, team: true },
@@ -38,7 +38,7 @@ module.exports = {
     { key: 'vip',        name: 'ᴠɪᴘ',                 farbe: 0xe6c35c },
     { key: 'kunde',      name: 'ᴄᴜsᴛᴏᴍᴇʀ',            farbe: 0x6fbf8b },
     { key: 'booster',    name: 'ʙᴏᴏsᴛᴇʀ',             farbe: 0xf47fff },
-    { key: 'homie',      name: 'ʜᴏᴍɪᴇ',               farbe: 0xe8dff5 },
+    { key: 'homie',      name: 'ʜᴏᴍɪᴇ',               farbe: 0xe8dff5, voice: true },
     { key: 'member',     name: 'ᴍᴇᴍʙᴇʀ',              farbe: 0x8a8d93 },
   ],
 
