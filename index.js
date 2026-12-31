@@ -72,6 +72,7 @@ async function setup(guild, melde = () => {}) {
     }
   }
   await melde('Posting messages …');
+  await absichern(guild);
   await umbenennen(guild);
   await farben(guild);
   await systemrolle(guild);
@@ -120,6 +121,18 @@ async function umbenennen(guild) {
       if (ALT.themen[key] && c.topic === ALT.themen[key]) neu.topic = topic;
       if (Object.keys(neu).length) await c.edit(neu).catch(fehler(c.name));
     }
+  }
+}
+// Ohne Verify sieht man nur den Start-Bereich. Gilt auch für Kanäle, die nicht vom Bot stammen: die sieht danach die Rolle Member.
+async function absichern(guild, nur) {
+  const member = rolle('member'), start = db.kanaele.kat_start, V = 'ViewChannel'; if (!guild.roles.cache.has(member) || !start) return;
+  const art = {}; for (const b of C.bereiche) { art[db.kanaele['kat_' + b.key]] = b.zugang; for (const k of b.kanaele) art[db.kanaele[k[0]]] = k[3] || b.zugang; }
+  for (const c of nur ? [nur] : [...guild.channels.cache.values()]) {
+    if (c.isThread?.() || c.id === start || c.parentId === start || !c.permissionsFor(guild.roles.everyone)?.has(P.ViewChannel)) continue;
+    try {
+      for (const id of [guild.members.me.id, ...teamIds(), ...(['lesen', 'schreiben', undefined].includes(art[c.id]) ? [member] : [])]) await c.permissionOverwrites.edit(id, { [V]: true });
+      await c.permissionOverwrites.edit(guild.roles.everyone.id, { [V]: false }); // zuletzt, damit sich niemand aussperrt
+    } catch (e) { console.error(`${c.name} nicht gesperrt:`, e.message); }
   }
 }
 // Alle Bots bekommen die Rolle System
@@ -281,14 +294,16 @@ async function start() {
     for (const g of bot.guilds.cache.values()) await aufraeumen(g).catch(e => console.error('Aufräumen:', e.message));
     for (const g of bot.guilds.cache.values()) {
       await g.roles.fetch(); if (!C.rollen.some(r => g.roles.cache.has(db.rollen[r.key]))) continue; // noch nicht eingerichtet
-      for (const f of [rollenAnlegen, umbenennen, systemrolle]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
+      for (const f of [rollenAnlegen, absichern, umbenennen, systemrolle]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
     }
     for (const g of bot.guilds.cache.values()) await farben(g).catch(e => console.error('Rollenfarben:', e.message));
     if (Object.keys(db.posts).length) for (const g of bot.guilds.cache.values()) await posts(g).catch(e => console.error('Nachrichten nicht aktualisiert:', e.message)); // neue Bilder und Texte nach einem Update
     if (bot.guilds.cache.size) console.log('\nSchreib auf deinem Server /setup, um alles einzurichten.');
   }));
   bot.on('guildCreate', sicher(async g => { await g.commands.set(befehle); console.log(`\nBot ist auf "${g.name}". Schreib dort jetzt /setup.`); }));
-  bot.on('interactionCreate', sicher(onInteraction)); bot.on('guildMemberAdd', sicher(onJoin)); bot.on('guildMemberUpdate', sicher(onUpdate)); bot.on('error', e => console.error('Fehler:', e.message));
+  bot.on('interactionCreate', sicher(onInteraction)); bot.on('guildMemberAdd', sicher(onJoin));
+  bot.on('channelCreate', sicher(async c => { await new Promise(r => setTimeout(r, 8000)); if (c.guild.channels.cache.has(c.id)) await absichern(c.guild, c); })); // neue Kanäle ebenfalls
+  bot.on('guildMemberUpdate', sicher(onUpdate)); bot.on('error', e => console.error('Fehler:', e.message));
   try { await bot.login(await token()); } catch (e) {
     if (/disallowed intents/i.test(e.message)) console.error('\n❌ INTENTS_FEHLEN: Schalte im Developer Portal unter "Bot" diese zwei Schalter ein:\n   SERVER MEMBERS INTENT und MESSAGE CONTENT INTENT');
     else if (/token/i.test(e.message)) { fs.rmSync(ENV, { force: true }); console.error('\n❌ TOKEN_FALSCH: Der Token stimmt nicht. Starte neu und füge ihn nochmal ein.'); }
@@ -297,4 +312,4 @@ async function start() {
   }
 }
 if (require.main === module) start();
-module.exports = { setup, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, systemrolle, BOT_RECHTE, db };
+module.exports = { setup, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, systemrolle, absichern, BOT_RECHTE, db };
