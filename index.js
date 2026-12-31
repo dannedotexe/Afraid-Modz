@@ -131,6 +131,7 @@ async function rollenAnlegen(guild) {
 const gleich = (a, b) => (a || '').replace(/\uFE0F/g, '').toLowerCase() === (b || '').replace(/\uFE0F/g, '').toLowerCase();
 async function umbenennen(guild) {
   const fehler = n => e => console.error(`${n} nicht umbenannt:`, e.message), katAlt = Object.fromEntries(Object.entries(ALT.kategorien).map(([a, b]) => [b, a]));
+  if (ALT.server.includes(guild.name)) await guild.setName(C.serverName).catch(fehler('Server'));
   for (const r of C.rollen) { const da = guild.roles.cache.get(db.rollen[r.key]); if (da && (ALT.rollen[r.key] || []).some(x => gleich(da.name, x))) await da.setName(r.name).catch(fehler(da.name)); }
   const jobs = []; // gleichzeitig, damit ein Kanal, der auf Discord warten muss, die anderen nicht aufhält
   for (const b of C.bereiche) {

@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────
 module.exports = {
   name: 'Afraid Modz',
+  serverName: '𝕬𝖋𝖗𝖆𝖎𝖉 𝕸𝖔𝖉𝖟 ┃ ғɪᴠᴇᴍ',
   farbe: 0xb9a7e0,
 
   // Preisliste (Kanal "prices"). Einfach die Preise eintragen.

@@ -290,5 +290,8 @@ module.exports = {
    "🖤┃Homie",
    "✧ ʜᴏᴍɪᴇ"
   ]
- }
+ },
+ "server": [
+  "Afraid Modz | FiveM"
+ ]
 };
