@@ -23,14 +23,16 @@ function karte(datei, texte, ...teile) {
   const k = new D.ContainerBuilder().setAccentColor(C.farbe);
   if (datei) k.addMediaGalleryComponents(new D.MediaGalleryBuilder().addItems(new D.MediaGalleryItemBuilder().setURL('attachment://' + datei)));
   texte.forEach((t, n) => { if (n) k.addSeparatorComponents(new D.SeparatorBuilder().setDivider(true)); k.addTextDisplayComponents(new D.TextDisplayBuilder().setContent(t)); });
-  if (teile.length) k.addActionRowComponents(new Row().addComponents(...teile));
+  if (teile.length) k.addSeparatorComponents(new D.SeparatorBuilder().setDivider(true)).addActionRowComponents(new Row().addComponents(...teile));
   return { flags: MessageFlags.IsComponentsV2, files: datei ? [bild(datei)] : [], components: [k], allowedMentions: { parse: [] } };
 }
 const rolle = k => db.rollen[k];
 const teamIds = () => C.rollen.filter(r => r.team).map(r => rolle(r.key)).filter(Boolean);
 const istTeam = m => m.permissions.has(P.Administrator) || m.guild.ownerId === m.id || teamIds().some(id => m.roles.cache.has(id));
 const darfPosten = m => istTeam(m) || C.rollen.filter(r => r.postet).some(r => m.roles.cache.has(rolle(r.key)));
-const antwort = (i, content) => i.reply({ content, flags: MessageFlags.Ephemeral });
+// Antwort, die nur die Person selbst sieht, als kleine Karte
+const antwort = (i, text) => { const k = karte(null, [text]); return i.reply({ ...k, flags: k.flags | MessageFlags.Ephemeral }); };
+const klein = t => t.toLowerCase().replace(/[a-z]/g, c => 'ᴀʙᴄᴅᴇғɢʜɪᴊᴋʟᴍɴᴏᴘǫʀsᴛᴜᴠᴡxʏᴢ'[c.charCodeAt(0) - 97]); // Kapitälchen
 
 // ── Rechte pro Kanal ─────────────────────────────
 function rechte(guild, zugang, voice, posten) {
@@ -83,7 +85,7 @@ function inhalte() {
   const kanal = k => `<#${db.kanaele[k]}>`;
   return {
     regeln: karte('tos.jpg', [`# Terms of Service\n${C.tosStart}`, ...C.tos.map(([t, x], i) => `**§${i + 1} · ${t}**\n${x}`)]),
-    verify: karte('verify.jpg', [`# Verification\nPlease read our ${kanal('regeln')} first. By clicking the button you accept them and unlock the whole server.`],
+    verify: karte('verify.jpg', [`# Verify here\nClick the button below to get access to the server. By verifying you accept our ${kanal('regeln')}.\n\n> ✓ ${klein('Access to our mods and community')}\n> ✓ ${klein('Tickets, giveaways and reviews')}\n> ✓ ${klein('Takes one click')}\n\n-# ${C.name} verification`],
       new ButtonBuilder().setCustomId('verify').setLabel('Verify').setEmoji(logo).setStyle(ButtonStyle.Secondary)),
     preise: karte('prices.jpg', ['# Prices\n' + C.preise.map(([a, b]) => `**${a}** · ${b}`).join('\n'), `Ready to order? Open a ticket in ${kanal('ticket')}.`]),
     ticket: karte('tickets.jpg', ['# Orders & Support\nPick a topic below. We will open a private channel that only you and the team can see.'],
@@ -241,7 +243,7 @@ async function onInteraction(i) {
     }
     if (i.customId === 'verify') {
       const id = rolle('member'); if (i.member.roles.cache.has(id)) return antwort(i, 'You are already verified.');
-      await i.member.roles.add(id); return antwort(i, `✅ Welcome to ${C.name}! You can now see the whole server.`);
+      await i.member.roles.add(id); return antwort(i, `**Verified.** You now have <@&${id}>.\nStart here: <#${db.kanaele.chat}>`);
     }
     if (i.customId === 'claim') { if (!istTeam(i.member)) return antwort(i, 'Only the team can do that.'); return i.reply({ embeds: [embed().setDescription(`🙋 ${i.user} is taking care of this ticket.`)] }); }
     if (i.customId === 'zu') return ticketZu(i);
