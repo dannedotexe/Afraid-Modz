@@ -16,6 +16,11 @@ const MODRECHTE = [P.ManageMessages, P.ModerateMembers, P.KickMembers, P.MoveMem
 
 const bild = n => new AttachmentBuilder(path.join(__dirname, 'bilder', n));
 const embed = () => new EmbedBuilder().setColor(C.farbe).setFooter({ text: C.name });
+let logo = '🦋'; // wird beim Start durch das eigene Emoji ersetzt
+// Karte mit Bild oben, Text und Knopf direkt darin
+const karte = (datei, text, ...knoepfe) => ({ flags: MessageFlags.IsComponentsV2, files: [bild(datei)], components: [new D.ContainerBuilder().setAccentColor(C.farbe)
+  .addMediaGalleryComponents(new D.MediaGalleryBuilder().addItems(new D.MediaGalleryItemBuilder().setURL('attachment://' + datei)))
+  .addTextDisplayComponents(new D.TextDisplayBuilder().setContent(text)).addActionRowComponents(new Row().addComponents(...knoepfe))] });
 const rolle = k => db.rollen[k];
 const teamIds = () => C.rollen.filter(r => r.team).map(r => rolle(r.key)).filter(Boolean);
 const istTeam = m => m.permissions.has(P.Administrator) || m.guild.ownerId === m.id || teamIds().some(id => m.roles.cache.has(id));
@@ -75,8 +80,8 @@ function inhalte() {
   const kanal = k => `<#${db.kanaele[k]}>`;
   return {
     regeln: { files: [bild('regeln.jpg')], embeds: [embed().setImage('attachment://regeln.jpg').setTitle('📜 Serverregeln').setDescription(C.regeln.map(([t, x], i) => `**${i + 1}. ${t}**\n${x}`).join('\n\n'))] },
-    verify: { files: [bild('verify.jpg')], embeds: [embed().setImage('attachment://verify.jpg').setTitle('✅ Verifizierung').setDescription(`Lies dir zuerst ${kanal('regeln')} durch.\nMit dem Knopf stimmst du den Regeln zu und siehst danach den ganzen Server.`)],
-      components: [new Row().addComponents(new ButtonBuilder().setCustomId('verify').setLabel('Verifizieren').setEmoji('🩸').setStyle(ButtonStyle.Danger))] },
+    verify: karte('verify.jpg', `### Verifizierung\nLies dir zuerst ${kanal('regeln')} durch. Mit dem Knopf stimmst du den Regeln zu und siehst danach den ganzen Server.`,
+      new ButtonBuilder().setCustomId('verify').setLabel('Verifizieren').setEmoji(logo).setStyle(ButtonStyle.Secondary)),
     preise: { files: [bild('preise.jpg')], embeds: [embed().setImage('attachment://preise.jpg').setTitle('💸 Preisliste').setDescription(C.preise.map(([a, b]) => `**${a}**\n${b}`).join('\n\n') + `\n\nBestellen könnt ihr in ${kanal('ticket')}.`)] },
     ticket: { files: [bild('tickets.jpg')], embeds: [embed().setImage('attachment://tickets.jpg').setTitle('🎫 Bestellen & Hilfe').setDescription('Wähle unten aus, worum es geht. Danach öffnet sich ein privater Kanal, den nur du und das Team sehen.')],
       components: [new Row().addComponents(new StringSelectMenuBuilder().setCustomId('ticket').setPlaceholder('Worum geht es?').addOptions(C.tickets.map(t => ({ label: t.name, value: t.id, description: t.info, emoji: t.emoji }))))] },
@@ -92,11 +97,17 @@ async function farben(guild) {
     if (da && da.colors.primaryColor === r.alt) await da.setColors({ primaryColor: r.farbe }).catch(e => console.error(`Farbe von ${r.name} nicht geändert:`, e.message));
   }
 }
+async function emoji(bot) {
+  const alle = await bot.application.emojis.fetch(), da = alle.find(e => e.name === 'afraid') || await bot.application.emojis.create({ attachment: path.join(__dirname, 'bilder', 'emoji.png'), name: 'afraid' });
+  logo = { id: da.id, name: da.name };
+}
 async function posts(guild) {
   for (const [k, inhalt] of Object.entries(inhalte())) {
     const c = guild.channels.cache.get(db.kanaele[k]) || await guild.channels.fetch(db.kanaele[k]).catch(() => null); if (!c) continue;
     const alt = db.posts[k] && await c.messages.fetch(db.posts[k]).catch(() => null);
-    if (alt) await alt.edit({ ...inhalt, attachments: [] }); else { db.posts[k] = (await c.send(inhalt)).id; save(); }
+    // Alte Nachricht bearbeiten; geht das nicht (neues Format), neu posten und die alte löschen
+    if (alt && await alt.edit({ ...inhalt, ...(inhalt.flags ? { content: null, embeds: [] } : {}), attachments: [] }).then(() => true, e => (console.error(`Nachricht ${k} wird neu gepostet:`, e.message), false))) continue;
+    db.posts[k] = (await c.send(inhalt)).id; save(); if (alt) await alt.delete().catch(() => {});
   }
 }
 async function aufraeumen(guild) {
@@ -227,6 +238,7 @@ async function start() {
     else console.log('\nEinladungslink:');
     console.log(`https://discord.com/oauth2/authorize?client_id=${bot.user.id}&scope=bot+applications.commands&permissions=${new D.PermissionsBitField(BOT_RECHTE).bitfield}`);
     for (const g of bot.guilds.cache.values()) await g.commands.set(befehle);
+    await emoji(bot).catch(e => console.error('Emoji:', e.message));
     for (const g of bot.guilds.cache.values()) await aufraeumen(g).catch(e => console.error('Aufräumen:', e.message));
     for (const g of bot.guilds.cache.values()) await farben(g).catch(e => console.error('Rollenfarben:', e.message));
     if (Object.keys(db.posts).length) for (const g of bot.guilds.cache.values()) await posts(g).catch(e => console.error('Nachrichten nicht aktualisiert:', e.message)); // neue Bilder und Texte nach einem Update
@@ -242,4 +254,4 @@ async function start() {
   }
 }
 if (require.main === module) start();
-module.exports = { setup, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, BOT_RECHTE, db };
+module.exports = { setup, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, BOT_RECHTE, db };
