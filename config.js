@@ -122,7 +122,7 @@ module.exports = {
       ['warte', '⏳┃Waiting Room'],
       ['talk1', '🔊┃Talk 1'],
       ['talk2', '🔊┃Talk 2'],
-      ['arbeit', '💼┃Workspace', null, 'team'],
+      ['arbeit', '👑┃Founder Talk', null, 'team'],
       ['afk', '💤┃AFK'] ] },
     { key: 'ticketkat', name: '── ✦ 𝕿𝖎𝖈𝖐𝖊𝖙𝖘 ✦ ──', zugang: 'team',  // Tickets
       kanaele: [] },

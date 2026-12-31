@@ -126,7 +126,7 @@ async function umbenennen(guild) {
     for (const [key, roh, topic] of b.kanaele) {
       const name = block(roh);
       const c = guild.channels.cache.get(db.kanaele[key]), neu = {}; if (!c) continue;
-      if (c.name !== name && [db.namen[key], ...Object.values(SCHRIFT).map(f => f(roh)), ...(ALT.kanaele[key] || [])].some(x => x && gleich(c.name, x))) neu.name = name;
+      if (c.name !== name && [db.namen[key], ...[roh, ...(ALT.kanaele[key] || [])].flatMap(x => Object.values(SCHRIFT).map(f => f(x)))].some(x => x && gleich(c.name, x))) neu.name = name;
       if (ALT.themen[key] && c.topic === ALT.themen[key]) neu.topic = topic;
       if (Object.keys(neu).length) jobs.push(c.edit(neu).then(() => { if (neu.name) { db.namen[key] = name; save(); } }, fehler(c.name)));
     }
