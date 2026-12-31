@@ -28,7 +28,6 @@ function rechte(guild, zugang, voice, posten) {
   const add = (id, allow = [], deny = []) => id && o.push({ id, allow, deny });
   const nurLesen = [P.SendMessages];
   if (zugang === 'start') add(alle, LESEN, [P.SendMessages, P.AddReactions]);
-  else if (zugang === 'stats') add(alle, [P.ViewChannel], [P.Connect]);
   else {
     add(alle, [], [P.ViewChannel]);
     if (zugang === 'lesen') add(rolle('member'), [...LESEN, P.AddReactions], nurLesen);
@@ -36,7 +35,7 @@ function rechte(guild, zugang, voice, posten) {
     if (zugang === 'kunde' || zugang === 'booster') add(rolle(zugang), LESEN, nurLesen);
   }
   if (posten) C.rollen.filter(r => r.postet).forEach(r => add(rolle(r.key), [...LESEN, ...SCHREIBEN]));
-  if (zugang !== 'stats') teamIds().forEach(id => add(id, voice ? [P.ViewChannel, ...REDEN] : [...LESEN, ...SCHREIBEN]));
+  teamIds().forEach(id => add(id, voice ? [P.ViewChannel, ...REDEN] : [...LESEN, ...SCHREIBEN]));
   add(guild.members.me.id, voice ? [P.ViewChannel, P.Connect, P.ManageChannels] : [...LESEN, ...SCHREIBEN, P.ManageChannels, P.ManageMessages]);
   return o;
 }
@@ -69,7 +68,7 @@ async function setup(guild, melde = () => {}) {
   await posts(guild);
   if (!guild.icon) await guild.setIcon(path.join(__dirname, 'bilder', 'icon.png')).catch(() => {});
   await guild.edit({ afkChannel: db.kanaele.afk, afkTimeout: 900 }).catch(() => {});
-  await stats(guild).catch(() => {});
+  await aufraeumen(guild);
 }
 
 function inhalte() {
@@ -100,10 +99,14 @@ async function posts(guild) {
     if (alt) await alt.edit({ ...inhalt, attachments: [] }); else { db.posts[k] = (await c.send(inhalt)).id; save(); }
   }
 }
-async function stats(guild) {
-  const g = await guild.client.guilds.fetch({ guild: guild.id, withCounts: true, force: true }), s = db.sterne.map(x => x.sterne);
-  const w = { stat_member: `👥 Mitglieder: ${g.approximateMemberCount ?? guild.memberCount}`, stat_online: `🌐 Online: ${g.approximatePresenceCount ?? 0}`, stat_sterne: s.length ? `⭐ Bewertung: ${(s.reduce((a, b) => a + b, 0) / s.length).toFixed(1)} (${s.length})` : '⭐ Bewertung: –' };
-  for (const [k, name] of Object.entries(w)) { const c = guild.channels.cache.get(db.kanaele[k]); if (c && c.name !== name) await c.setName(name); }
+async function aufraeumen(guild) {
+  for (const k of C.weg) {
+    const id = db.kanaele[k]; if (!id) continue;
+    const c = await guild.channels.fetch(id).catch(e => e.code === 10003 ? null : undefined);
+    if (c === undefined || (c?.type === CT.GuildCategory && c.children.cache.size)) continue; // nicht erreichbar oder noch Kanäle drin
+    if (c && !await c.delete().catch(e => console.error(`${c.name} nicht gelöscht:`, e.message))) continue;
+    delete db.kanaele[k]; save();
+  }
 }
 
 // ── Tickets ──────────────────────────────────────
@@ -224,10 +227,10 @@ async function start() {
     else console.log('\nEinladungslink:');
     console.log(`https://discord.com/oauth2/authorize?client_id=${bot.user.id}&scope=bot+applications.commands&permissions=${new D.PermissionsBitField(BOT_RECHTE).bitfield}`);
     for (const g of bot.guilds.cache.values()) await g.commands.set(befehle);
+    for (const g of bot.guilds.cache.values()) await aufraeumen(g).catch(e => console.error('Aufräumen:', e.message));
     for (const g of bot.guilds.cache.values()) await farben(g).catch(e => console.error('Rollenfarben:', e.message));
     if (Object.keys(db.posts).length) for (const g of bot.guilds.cache.values()) await posts(g).catch(e => console.error('Nachrichten nicht aktualisiert:', e.message)); // neue Bilder und Texte nach einem Update
     if (bot.guilds.cache.size) console.log('\nSchreib auf deinem Server /setup, um alles einzurichten.');
-    setInterval(() => bot.guilds.cache.forEach(g => db.kanaele.stat_member && stats(g).catch(() => {})), 10 * 60e3);
   }));
   bot.on('guildCreate', sicher(async g => { await g.commands.set(befehle); console.log(`\nBot ist auf "${g.name}". Schreib dort jetzt /setup.`); }));
   bot.on('interactionCreate', sicher(onInteraction)); bot.on('guildMemberAdd', sicher(onJoin)); bot.on('guildMemberUpdate', sicher(onUpdate)); bot.on('error', e => console.error('Fehler:', e.message));
@@ -239,4 +242,4 @@ async function start() {
   }
 }
 if (require.main === module) start();
-module.exports = { setup, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, BOT_RECHTE, db };
+module.exports = { setup, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, BOT_RECHTE, db };

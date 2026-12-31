@@ -39,12 +39,13 @@ module.exports = {
     { key: 'member',   name: '🩸 Member',          farbe: 0x8a8d93 },
   ],
 
+  // Frühere Kanäle, die der Bot wieder löscht (nur die, die er selbst angelegt hat)
+  weg: ['stat_member', 'stat_online', 'stat_sterne', 'kat_📊 ─ STATISTIK'],
+
   // Bereiche und Kanäle.
   // zugang:  start = alle | lesen = Member liest | schreiben = Member schreibt
-  //          kunde / booster = nur diese Rolle | team = nur Team | stats = nur Anzeige
+  //          kunde / booster = nur diese Rolle | team = nur Team
   bereiche: [
-    { name: '📊 ─ STATISTIK', zugang: 'stats', voice: true, kanaele: [
-      ['stat_member', '👥 Mitglieder: 0'], ['stat_online', '🌐 Online: 0'], ['stat_sterne', '⭐ Bewertung: –'] ] },
     { name: '🚪 ─ START', zugang: 'start', kanaele: [
       ['willkommen', '👋・willkommen'], ['regeln', '📜・regeln'], ['verify', '✅・verify'] ] },
     { name: '📌 ─ WICHTIG', zugang: 'lesen', kanaele: [
