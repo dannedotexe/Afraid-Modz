@@ -29,18 +29,18 @@ module.exports = {
 
   // Rollen von oben nach unten. team: true = sieht Tickets und Team-Bereich, alt = frühere Farbe, wird automatisch ersetzt
   rollen: [
-    { key: 'owner',      name: '✦ ᴏᴡɴᴇʀ',             farbe: 0x8a63d8, alt: 0xa30f1b, team: true },
-    { key: 'manager',    name: '✦ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ',        farbe: 0xa688e0, alt: 0xc2414b, team: true },
-    { key: 'mod',        name: '✦ ᴍᴏᴅᴇʀᴀᴛᴏʀ',         farbe: 0xc3b1ec, alt: 0xe0777f, team: true, mod: true },
-    { key: 'designer',   name: '✦ ᴅᴇsɪɢɴᴇʀ',          farbe: 0xd9d9de, postet: true },
-    { key: 'creator',    name: '✧ ᴄᴏɴᴛᴇɴᴛ ᴄʀᴇᴀᴛᴏʀ',   farbe: 0xb388ff },
-    { key: 'partner',    name: '✧ ᴘᴀʀᴛɴᴇʀ',           farbe: 0x7f8c9b },
-    { key: 'vip',        name: '✧ ᴠɪᴘ',               farbe: 0xe6c35c },
-    { key: 'kunde',      name: '✧ ᴄᴜsᴛᴏᴍᴇʀ',          farbe: 0x6fbf8b },
-    { key: 'booster',    name: '✧ ʙᴏᴏsᴛᴇʀ',           farbe: 0xf47fff },
-    { key: 'homie',      name: '✧ ʜᴏᴍɪᴇ',             farbe: 0xe8dff5 },
-    { key: 'member',     name: '✧ ᴍᴇᴍʙᴇʀ',            farbe: 0x8a8d93 },
-    { key: 'system',     name: '✧ sʏsᴛᴇᴍ',            farbe: 0x6f6a80 },  // bekommen alle Bots
+    { key: 'owner',      name: 'ᴏᴡɴᴇʀ',               farbe: 0x8a63d8, alt: 0xa30f1b, team: true },
+    { key: 'manager',    name: 'ᴍᴀɴᴀɢᴇᴍᴇɴᴛ',          farbe: 0xa688e0, alt: 0xc2414b, team: true },
+    { key: 'mod',        name: 'ᴍᴏᴅᴇʀᴀᴛᴏʀ',           farbe: 0xc3b1ec, alt: 0xe0777f, team: true, mod: true },
+    { key: 'designer',   name: 'ᴅᴇsɪɢɴᴇʀ',            farbe: 0xd9d9de, postet: true },
+    { key: 'creator',    name: 'ᴄᴏɴᴛᴇɴᴛ ᴄʀᴇᴀᴛᴏʀ',     farbe: 0xb388ff },
+    { key: 'partner',    name: 'ᴘᴀʀᴛɴᴇʀ',             farbe: 0x7f8c9b },
+    { key: 'vip',        name: 'ᴠɪᴘ',                 farbe: 0xe6c35c },
+    { key: 'kunde',      name: 'ᴄᴜsᴛᴏᴍᴇʀ',            farbe: 0x6fbf8b },
+    { key: 'booster',    name: 'ʙᴏᴏsᴛᴇʀ',             farbe: 0xf47fff },
+    { key: 'homie',      name: 'ʜᴏᴍɪᴇ',               farbe: 0xe8dff5 },
+    { key: 'member',     name: 'ᴍᴇᴍʙᴇʀ',              farbe: 0x8a8d93 },
+    { key: 'system',     name: 'sʏsᴛᴇᴍ',              farbe: 0x6f6a80 },  // bekommen alle Bots
   ],
 
   // Frühere Kanäle, die der Bot wieder löscht (nur die, die er selbst angelegt hat)

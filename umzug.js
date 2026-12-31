@@ -235,52 +235,64 @@ module.exports = {
   "owner": [
    "👑 Owner",
    "👑┃Owner",
-   "✦ 𝕺𝖜𝖓𝖊𝖗"
+   "✦ 𝕺𝖜𝖓𝖊𝖗",
+   "✦ ᴏᴡɴᴇʀ"
   ],
   "manager": [
    "⚔️ Management",
    "⚔️┃Management",
-   "✦ 𝕸𝖆𝖓𝖆𝖌𝖊𝖒𝖊𝖓𝖙"
+   "✦ 𝕸𝖆𝖓𝖆𝖌𝖊𝖒𝖊𝖓𝖙",
+   "✦ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ"
   ],
   "mod": [
    "🛡️ Moderator",
    "🛡️┃Moderator",
-   "✦ 𝕸𝖔𝖉𝖊𝖗𝖆𝖙𝖔𝖗"
+   "✦ 𝕸𝖔𝖉𝖊𝖗𝖆𝖙𝖔𝖗",
+   "✦ ᴍᴏᴅᴇʀᴀᴛᴏʀ"
   ],
   "designer": [
    "🎨 Designer",
    "🎨┃Designer",
-   "✦ 𝕯𝖊𝖘𝖎𝖌𝖓𝖊𝖗"
+   "✦ 𝕯𝖊𝖘𝖎𝖌𝖓𝖊𝖗",
+   "✦ ᴅᴇsɪɢɴᴇʀ"
   ],
   "creator": [
    "🎬 Content Creator",
-   "🎬┃Content Creator"
+   "🎬┃Content Creator",
+   "✧ ᴄᴏɴᴛᴇɴᴛ ᴄʀᴇᴀᴛᴏʀ"
   ],
   "partner": [
    "🤝 Partner",
-   "🤝┃Partner"
+   "🤝┃Partner",
+   "✧ ᴘᴀʀᴛɴᴇʀ"
   ],
   "vip": [
    "⭐ VIP",
-   "⭐┃VIP"
+   "⭐┃VIP",
+   "✧ ᴠɪᴘ"
   ],
   "kunde": [
    "💸 Kunde",
-   "💸┃Customer"
+   "💸┃Customer",
+   "✧ ᴄᴜsᴛᴏᴍᴇʀ"
   ],
   "booster": [
    "💎 Booster",
-   "💎┃Booster"
+   "💎┃Booster",
+   "✧ ʙᴏᴏsᴛᴇʀ"
   ],
   "member": [
    "🩸 Member",
-   "🦋┃Member"
+   "🦋┃Member",
+   "✧ ᴍᴇᴍʙᴇʀ"
   ],
   "homie": [
-   "🖤┃Homie"
+   "🖤┃Homie",
+   "✧ ʜᴏᴍɪᴇ"
   ],
   "system": [
-   "🤖┃System"
+   "🤖┃System",
+   "✧ sʏsᴛᴇᴍ"
   ]
  }
 };
