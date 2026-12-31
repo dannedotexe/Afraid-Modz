@@ -105,7 +105,7 @@ async function rollenAnlegen(guild) {
   const vorher = C.rollen.some(r => guild.roles.cache.has(db.rollen[r.key]));
   for (const [n, r] of C.rollen.entries()) {
     if (guild.roles.cache.has(db.rollen[r.key])) continue;
-    const da = guild.roles.cache.find(x => x.name === r.name) || await guild.roles.create({ name: r.name, colors: { primaryColor: r.farbe }, hoist: true, mentionable: false, permissions: r.mod ? MODRECHTE : [] });
+    const da = guild.roles.cache.find(x => x.name === r.name || (ALT.rollen[r.key] || []).some(y => gleich(x.name, y))) || await guild.roles.create({ name: r.name, colors: { primaryColor: r.farbe }, hoist: true, mentionable: false, permissions: r.mod ? MODRECHTE : [] });
     db.rollen[r.key] = da.id; save();
     const unter = vorher && C.rollen.slice(n + 1).map(x => guild.roles.cache.get(db.rollen[x.key])).find(Boolean);
     if (!unter) continue;
@@ -117,7 +117,7 @@ async function rollenAnlegen(guild) {
 const gleich = (a, b) => (a || '').replace(/\uFE0F/g, '').toLowerCase() === (b || '').replace(/\uFE0F/g, '').toLowerCase();
 async function umbenennen(guild) {
   const fehler = n => e => console.error(`${n} nicht umbenannt:`, e.message), katAlt = Object.fromEntries(Object.entries(ALT.kategorien).map(([a, b]) => [b, a]));
-  for (const r of C.rollen) { const da = guild.roles.cache.get(db.rollen[r.key]); if (da && ALT.rollen[r.key] && gleich(da.name, ALT.rollen[r.key])) await da.setName(r.name).catch(fehler(da.name)); }
+  for (const r of C.rollen) { const da = guild.roles.cache.get(db.rollen[r.key]); if (da && (ALT.rollen[r.key] || []).some(x => gleich(da.name, x))) await da.setName(r.name).catch(fehler(da.name)); }
   for (const b of C.bereiche) {
     const kat = guild.channels.cache.get(db.kanaele['kat_' + b.key]); if (kat && gleich(kat.name, katAlt[b.key])) await kat.setName(b.name).catch(fehler(kat.name));
     for (const [key, roh, topic] of b.kanaele) {

@@ -232,15 +232,51 @@ module.exports = {
   "b_vorschau": "Das bekommt ihr, wenn ihr den Server boostet"
  },
  "rollen": {
-  "owner": "👑 Owner",
-  "manager": "⚔️ Management",
-  "mod": "🛡️ Moderator",
-  "designer": "🎨 Designer",
-  "creator": "🎬 Content Creator",
-  "partner": "🤝 Partner",
-  "vip": "⭐ VIP",
-  "kunde": "💸 Kunde",
-  "booster": "💎 Booster",
-  "member": "🩸 Member"
+  "owner": [
+   "👑 Owner",
+   "👑┃Owner"
+  ],
+  "manager": [
+   "⚔️ Management",
+   "⚔️┃Management"
+  ],
+  "mod": [
+   "🛡️ Moderator",
+   "🛡️┃Moderator"
+  ],
+  "designer": [
+   "🎨 Designer",
+   "🎨┃Designer"
+  ],
+  "creator": [
+   "🎬 Content Creator",
+   "🎬┃Content Creator"
+  ],
+  "partner": [
+   "🤝 Partner",
+   "🤝┃Partner"
+  ],
+  "vip": [
+   "⭐ VIP",
+   "⭐┃VIP"
+  ],
+  "kunde": [
+   "💸 Kunde",
+   "💸┃Customer"
+  ],
+  "booster": [
+   "💎 Booster",
+   "💎┃Booster"
+  ],
+  "member": [
+   "🩸 Member",
+   "🦋┃Member"
+  ],
+  "homie": [
+   "🖤┃Homie"
+  ],
+  "system": [
+   "🤖┃System"
+  ]
  }
 };
