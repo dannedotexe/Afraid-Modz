@@ -1,6 +1,6 @@
 const fs = require('fs'), path = require('path'), readline = require('readline');
 const D = require('discord.js');
-const C = require('./config'), ALT = require('./umzug'), FREMDE = require('./fremde');
+const C = require('./config'), ALT = require('./umzug'), FREMDE = require('./fremde'), BEITRAEGE = require('./beitraege');
 const { PermissionFlagsBits: P, ChannelType: CT, EmbedBuilder, ActionRowBuilder: Row, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, AttachmentBuilder, SlashCommandBuilder, MessageFlags } = D;
 
 const ENV = path.join(__dirname, '.env'), DB = path.join(__dirname, 'daten.json');
@@ -278,6 +278,15 @@ async function posts(guild) {
     db.posts[k] = (await c.send(inhalt)).id; save(); if (alt) await alt.delete().catch(() => {});
   }
 }
+// Aufbau eines Mod-Posts, für /mod und beitraege.js
+const modText = m => [`# ${m.title}`, `**By:** ${m.creator}`, m.text && `\n${m.text}`, `\n**Download:**\n<${m.link}>`, m.password && `**Password:** \`${m.password}\``, m.ping && `\n<@&${m.ping}>`, m.bild && '\n**Preview:**'].filter(Boolean).join('\n');
+async function beitraege(guild) {
+  db.beitraege ??= {};
+  for (const m of BEITRAEGE) {
+    const c = guild.channels.cache.get(db.kanaele[m.kanal]); if (!c || db.beitraege[m.id]) continue;
+    try { db.beitraege[m.id] = (await c.send({ content: modText(m), files: m.bild ? [bild(m.bild)] : [], allowedMentions: { parse: [] } })).id; save(); } catch (e) { console.error(`${m.title} nicht gepostet:`, e.message); }
+  }
+}
 // Mods von anderen (fremde.js): jeder Eintrag einmal, ohne Benachrichtigung. Gelöschte Posts kommen nicht wieder.
 async function fremdePosten(guild, pause = 1500) {
   db.fremde ??= {};
@@ -372,9 +381,8 @@ async function onInteraction(i) {
       // Normale Nachricht statt Box: großer Titel, Link im Text, Bild in voller Größe darunter
       const o = k => i.options.getString(k)?.trim(), pw = o('password')?.replace(/`/g, ''), ping = i.options.getBoolean('ping') && rolle('member');
       const text = o('text')?.replace(/^[–—•-][ \t]*/gm, '- '); // alle Striche als gleiche Aufzählung
-      const zeilen = [`# ${o('title')}`, `**By:** ${o('creator')}`, text && `\n${text}`, `\n**Download:**\n<${link}>`, pw && `**Password:** \`${pw}\``, ping && `\n<@&${ping}>`, b && '\n**Preview:**'];
       const files = b ? [new AttachmentBuilder(b.url, { name: 'preview.' + (b.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') })] : [];
-      await c.send({ content: zeilen.filter(Boolean).join('\n'), files, allowedMentions: { parse: [], roles: ping ? [ping] : [] } });
+      await c.send({ content: modText({ title: o('title'), creator: o('creator'), text, link, password: pw, ping, bild: b }), files, allowedMentions: { parse: [], roles: ping ? [ping] : [] } });
       return sag(`Posted in ${c}.`);
     }
     if (i.commandName === 'review') {
@@ -440,7 +448,7 @@ async function start() {
     }
     for (const g of bot.guilds.cache.values()) await farben(g).catch(e => console.error('Rollenfarben:', e.message));
     if (Object.keys(db.posts).length) for (const g of bot.guilds.cache.values()) await posts(g).catch(e => console.error('Nachrichten nicht aktualisiert:', e.message)); // neue Bilder und Texte nach einem Update
-    for (const g of bot.guilds.cache.values()) if (g.roles.cache.has(rolle('member'))) await fremdePosten(g).catch(e => console.error('Fremde Mods:', e.message));
+    for (const g of bot.guilds.cache.values()) if (g.roles.cache.has(rolle('member'))) { await beitraege(g).catch(e => console.error('Beiträge:', e.message)); await fremdePosten(g).catch(e => console.error('Fremde Mods:', e.message)); }
     // Zuletzt, weil Discord pro Kanal nur 2 Umbenennungen in 10 Minuten erlaubt und sonst wartet
     for (const g of bot.guilds.cache.values()) if (g.roles.cache.has(rolle('member'))) await umbenennen(g).catch(e => console.error('umbenennen:', e.message));
     if (bot.guilds.cache.size) console.log('\nSchreib auf deinem Server /setup, um alles einzurichten.');
@@ -460,4 +468,4 @@ async function start() {
   }
 }
 if (require.main === module) start();
-module.exports = { fremdePosten, founder, homies, permLink, verschieben, schreibrechte, sperren, setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };
+module.exports = { beitraege, fremdePosten, founder, homies, permLink, verschieben, schreibrechte, sperren, setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };
