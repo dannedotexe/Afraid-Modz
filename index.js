@@ -261,7 +261,8 @@ async function emoji(bot) {
 }
 // Link, der nie abläuft: die eigene Adresse des Servers, falls er eine hat, sonst eine dauerhafte Einladung, die der Bot einmal anlegt
 async function permLink(guild) {
-  let code = guild.vanityURLCode;
+  // eigener Link discord.gg/afraidmodz zuerst, aber nur solange er wirklich auf diesen Server führt
+  let code = guild.vanityURLCode || await guild.client.fetchInvite('afraidmodz').then(x => x.guild?.id === guild.id && !x.expiresTimestamp ? 'afraidmodz' : null, () => null);
   if (!code && db.link) code = await guild.client.fetchInvite(db.link).then(x => x.guild?.id === guild.id && !x.expiresTimestamp ? db.link : null, e => e.code === 10006 ? null : db.link); // 10006 = gelöscht
   if (!code) code = (await guild.invites.create(db.kanaele.verify, { maxAge: 0, maxUses: 0, unique: true, reason: 'Perm link' })
     .catch(async e => { console.error('Einladung nicht angelegt:', e.message); return (await guild.invites.fetch()).find(x => x.maxAge === 0 && x.maxUses === 0); }))?.code;
