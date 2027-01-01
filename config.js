@@ -44,6 +44,9 @@ module.exports = {
     { key: 'member',     name: 'ᴍᴇᴍʙᴇʀ',              farbe: 0x8a8d93 },
   ],
 
+  // Einzelne Personen (Discord-ID), die Voice-Rechte wie Homie bekommen, ohne die Rolle zu haben
+  voiceAusnahmen: ['1315323877731340380'],
+
   // Frühere Kanäle, die der Bot wieder löscht (nur die, die er selbst angelegt hat)
   rollenWeg: ['system'],
   weg: ['stat_member', 'stat_online', 'stat_sterne', 'kat_📊 ─ STATISTIK'],
