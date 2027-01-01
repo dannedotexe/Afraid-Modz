@@ -144,6 +144,7 @@ module.exports = {
     { key: 'team', name: '━━━━ 🔒 ᴛᴇᴀᴍ ━━━━', zugang: 'team',  // Team
       kanaele: [
       ['teamchat', '🔒┃team-chat'],
+      ['designchat', '🎨┃designer-chat', 'Only for designers and the team', 'team', 'designer'],
       ['ticketlog', '📁┃ticket-logs'] ] },
   ],
 

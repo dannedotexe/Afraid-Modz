@@ -197,7 +197,8 @@ async function voicerechte(guild) {
 // Kanäle, in denen nur eine bestimmte Rolle posten darf: in schon bestehenden Kanälen einmal umstellen (spätere eigene Änderungen bleiben)
 async function schreibrechte(guild) {
   db.schreibFertig ??= {};
-  for (const [key, , topic, , wer] of C.bereiche.flatMap(b => b.kanaele)) {
+  for (const [key, , topic, zugang, wer] of C.bereiche.flatMap(b => b.kanaele)) {
+    if (zugang !== 'lesen') continue; // Team-Kanäle nie für Member öffnen
     const c = wer && guild.channels.cache.get(db.kanaele[key]), id = wer && rolle(wer), member = rolle('member'); if (!c || !id || !member || db.schreibFertig[c.id + id]) continue;
     try {
       await c.permissionOverwrites.edit(id, { ViewChannel: true, ReadMessageHistory: true, SendMessages: true, AttachFiles: true, EmbedLinks: true, AddReactions: true });
