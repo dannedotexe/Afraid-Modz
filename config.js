@@ -118,7 +118,7 @@ module.exports = {
     { key: 'extras', name: '━━━━ ✨ ᴇxᴛʀᴀs ━━━━', zugang: 'lesen',  // Extras
       kanaele: [
       ['wallpaper', '🌄┃wallpapers', 'Wallpapers for your PC and phone'],
-      ['songs', '🎵┃montage-songs', 'Songs for your montages. Share a link, no files', 'schreiben'] ] },
+      ['songs', '🎵┃montage-songs', 'Songs for your montages'] ] },
     { key: 'programme', name: '━━━━ 💻 ᴘʀᴏɢʀᴀᴍs ━━━━', zugang: 'lesen',  // Programs
       kanaele: [
       ['p_openiv', '📁┃openiv', 'Open and edit GTA files'],

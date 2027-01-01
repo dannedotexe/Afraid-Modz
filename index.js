@@ -208,6 +208,19 @@ async function schreibrechte(guild) {
     } catch (e) { console.error(`Schreibrechte in ${c.name}:`, e.message); }
   }
 }
+// Kanäle, in denen Member nicht mehr schreiben dürfen (einmalig, danach zählt, was von Hand eingestellt ist)
+async function sperren(guild) {
+  db.gesperrtFertig ??= {};
+  const member = rolle('member');
+  for (const [key, alt] of Object.entries(ALT.gesperrt)) {
+    const c = guild.channels.cache.get(db.kanaele[key]); if (!c || !member || db.gesperrtFertig[c.id]) continue;
+    try {
+      await c.permissionOverwrites.edit(member, { ViewChannel: true, ReadMessageHistory: true, AddReactions: true, SendMessages: false, SendMessagesInThreads: false, CreatePublicThreads: false, CreatePrivateThreads: false });
+      if (c.topic === alt) await c.setTopic(C.bereiche.flatMap(b => b.kanaele).find(k => k[0] === key)[2]);
+      db.gesperrtFertig[c.id] = true; save();
+    } catch (e) { console.error(`${c.name} nicht gesperrt:`, e.message); }
+  }
+}
 // Bestehende Rollen umfärben, aber nur, wenn noch die frühere Farbe drauf ist (eigene Farben bleiben)
 async function farben(guild) {
   await guild.roles.fetch();
@@ -369,7 +382,7 @@ async function start() {
     for (const g of bot.guilds.cache.values()) await aufraeumen(g).catch(e => console.error('Aufräumen:', e.message));
     for (const g of bot.guilds.cache.values()) {
       await g.roles.fetch(); await g.channels.fetch(); if (!C.rollen.some(r => g.roles.cache.has(db.rollen[r.key]))) continue; // noch nicht eingerichtet
-      for (const f of [rollenAnlegen, rollenrechte, neueKanaele, verschieben, absichern, voicerechte, schreibrechte]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
+      for (const f of [rollenAnlegen, rollenrechte, neueKanaele, verschieben, absichern, voicerechte, schreibrechte, sperren]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
     }
     for (const g of bot.guilds.cache.values()) await farben(g).catch(e => console.error('Rollenfarben:', e.message));
     if (Object.keys(db.posts).length) for (const g of bot.guilds.cache.values()) await posts(g).catch(e => console.error('Nachrichten nicht aktualisiert:', e.message)); // neue Bilder und Texte nach einem Update
@@ -389,4 +402,4 @@ async function start() {
   }
 }
 if (require.main === module) start();
-module.exports = { verschieben, schreibrechte, setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };
+module.exports = { verschieben, schreibrechte, sperren, setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };
