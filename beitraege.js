@@ -12,6 +12,9 @@ module.exports = [
   { id: 'pink-white-minimap', kanal: 'o_map', title: 'Pink White Minimap (Animated)', creator: '<@1224475416945758322>', bild: 'pink-white-minimap-animated.gif',
     text: '- Animated health and armor bar: white to pink marble that slowly flows, with numbers\n- Pink hit effect\n- Map icons in pink and white\n- Zooms out further when you open the map\n- HUD colors in pink\n\n**Install:** Take your old minimap out of the `mods` folder, put the .rpf in and restart FiveM.',
     link: 'https://workupload.com/file/b9nLf56MUCG', password: 'discord.gg/afraidmodz' },
+  { id: 'white-pink-carbine-2', kanal: 'o_karabiner', title: 'White Pink Carbine', creator: 'Afraid Modz', bild: 'white-pink-carbine.jpg',
+    text: '- White to pink gradient over the whole gun\n- Sight, flashlight, front grip and folding stock included in the model\n- Matching magazine\n\n**Install:** Put the .rpf into your `mods` folder and restart FiveM.',
+    link: 'https://workupload.com/file/rzEgsJJjpTU', password: 'discord.gg/afraidmodz' },
 ];
 // Neue Downloads für Posts, die mit /mod gemacht wurden: [Kanal, alter Link, neuer Link]. Der Bot ändert nur seine eigenen Nachrichten.
 module.exports.links = [
