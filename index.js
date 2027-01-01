@@ -284,8 +284,11 @@ async function beitraege(guild) {
   db.beitraege ??= {};
   for (const m of BEITRAEGE) {
     const c = guild.channels.cache.get(db.kanaele[m.kanal]), alt = db.beitraege[m.id]; if (!c) continue;
-    if (alt) { // schon gepostet: nur den Text anpassen, wenn er sich in beitraege.js geändert hat
-      try { const p = await c.messages.fetch(alt); if (p.content.trim() !== modText(m).trim()) await p.edit({ content: modText(m), allowedMentions: { parse: [] } }); } catch (e) { if (e.code !== 10008) console.error(`${m.title} nicht geändert:`, e.message); }
+    if (alt) { // schon gepostet: Text und Bild anpassen, wenn sie sich in beitraege.js geändert haben (neues Bild = neuer Dateiname)
+      try {
+        const p = await c.messages.fetch(alt), neuesBild = m.bild && p.attachments.first()?.name !== m.bild;
+        if (neuesBild || p.content.trim() !== modText(m).trim()) await p.edit({ content: modText(m), allowedMentions: { parse: [] }, ...(neuesBild && { files: [bild(m.bild)], attachments: [] }) });
+      } catch (e) { if (e.code !== 10008) console.error(`${m.title} nicht geändert:`, e.message); }
       continue;
     }
     try { db.beitraege[m.id] = (await c.send({ content: modText(m), files: m.bild ? [bild(m.bild)] : [], allowedMentions: { parse: [] } })).id; save(); } catch (e) { console.error(`${m.title} nicht gepostet:`, e.message); }
