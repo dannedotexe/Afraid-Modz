@@ -243,7 +243,8 @@ module.exports = {
    "⚔️ Management",
    "⚔️┃Management",
    "✦ 𝕸𝖆𝖓𝖆𝖌𝖊𝖒𝖊𝖓𝖙",
-   "✦ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ"
+   "✦ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ",
+   "ᴍᴀɴᴀɢᴇᴍᴇɴᴛ"
   ],
   "mod": [
    "🛡️ Moderator",
