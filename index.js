@@ -296,6 +296,7 @@ const befehle = [
     .addStringOption(o => o.setName('title').setDescription('Name of the mod').setRequired(true).setMaxLength(200))
     .addStringOption(o => o.setName('creator').setDescription('Who made the mod?').setRequired(true).setMaxLength(100))
     .addStringOption(o => o.setName('link').setDescription('Download link (https://…)').setRequired(true).setMaxLength(500))
+    .addStringOption(o => o.setName('password').setDescription('Password for the file, if it has one').setMaxLength(100))
     .addAttachmentOption(o => o.setName('image').setDescription('Preview image'))
     .addStringOption(o => o.setName('text').setDescription('Short description').setMaxLength(1500)),
   new SlashCommandBuilder().setName('review').setDescription('Leave us a review')
@@ -321,6 +322,7 @@ async function onInteraction(i) {
       if (b && !b.contentType?.startsWith('image/')) return sag('The preview has to be an image.');
       const e = embed().setTitle(i.options.getString('title')).addFields({ name: 'Creator', value: i.options.getString('creator'), inline: true }, { name: 'Posted by', value: `${i.user}`, inline: true });
       if (i.options.getString('text')) e.setDescription(i.options.getString('text'));
+      const pw = i.options.getString('password')?.replace(/`/g, '').trim(); if (pw) e.addFields({ name: 'Password', value: '```\n' + pw + '\n```' }); // als Block, damit man es mit einem Klick kopieren kann
       const files = []; if (b) { const n = 'preview.' + (b.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, ''); files.push(new AttachmentBuilder(b.url, { name: n })); e.setImage('attachment://' + n); }
       await c.send({ embeds: [e], files, components: [new Row().addComponents(new ButtonBuilder().setLabel('Download').setEmoji('📥').setStyle(ButtonStyle.Link).setURL(link))] });
       return sag(`Posted in ${c}.`);
