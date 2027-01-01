@@ -6,4 +6,7 @@ module.exports = [
   { id: 'ethm-carbine', kanal: 'karabiner', title: 'Ethm Carbine', creator: 'unknown. Is it yours? Open a ticket and we will add your name', bild: 'ethm.jpg',
     text: '- Glowing white skeleton look\n- Matching magazine\n\n**Install:** Put the .rpf into your `mods` folder.',
     link: 'https://workupload.com/file/DxkB9McYEGJ', password: 'discord.gg/afraidmodz' },
+  { id: 'ege-mdsn-carbine', kanal: 'karabiner', title: 'Ege Mdsn Carbine', creator: 'Zayn', bild: 'ege-mdsn.jpg',
+    text: '- Glowing white with spikes all over\n- Bat emblem on the side\n- Scope, silencer and magazine included in the model\n\n**Install:** Put the .rpf into your `mods` folder.',
+    link: 'https://workupload.com/file/NfQutM37j9X', password: 'discord.gg/afraidmodz' },
 ];
