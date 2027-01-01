@@ -61,7 +61,8 @@ module.exports = {
       kanaele: [
       ['willkommen', '🦋┃welcome'],
       ['regeln', '📜┃tos'],
-      ['verify', '🔐┃verify'] ] },
+      ['verify', '🔐┃verify'],
+      ['permlink', '🔗┃perm-link', 'Our link that never expires'] ] },
     { key: 'wichtig', name: '━━━━ 📌 ɪɴғᴏʀᴍᴀᴛɪᴏɴ ━━━━', zugang: 'lesen',  // Important
       kanaele: [
       ['news', '📢┃announcements'],

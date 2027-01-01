@@ -10,7 +10,7 @@ for (const [name, key] of Object.entries(ALT.kategorien)) if (db.kanaele['kat_' 
 const save = () => fs.writeFileSync(DB, JSON.stringify(db, null, 2));
 
 // Rechte, die der Bot braucht (steckt im Einladungslink)
-const BOT_RECHTE = [P.ManageGuild, P.ManageRoles, P.ManageChannels, P.ViewChannel, P.SendMessages, P.SendMessagesInThreads, P.EmbedLinks, P.AttachFiles, P.ReadMessageHistory,
+const BOT_RECHTE = [P.CreateInstantInvite, P.ManageGuild, P.ManageRoles, P.ManageChannels, P.ViewChannel, P.SendMessages, P.SendMessagesInThreads, P.EmbedLinks, P.AttachFiles, P.ReadMessageHistory,
   P.ManageMessages, P.MentionEveryone, P.AddReactions, P.UseExternalEmojis, P.UseApplicationCommands, P.Connect, P.Speak, P.Stream, P.ModerateMembers, P.KickMembers, P.BanMembers, P.MoveMembers, P.MuteMembers];
 const LESEN = [P.ViewChannel, P.ReadMessageHistory], SCHREIBEN = [P.SendMessages, P.AttachFiles, P.EmbedLinks, P.AddReactions, P.UseApplicationCommands], REDEN = [P.Connect, P.Speak, P.Stream];
 const VOICERECHTE = [P.ViewChannel, ...REDEN, P.MoveMembers, P.MuteMembers];
@@ -122,6 +122,8 @@ function inhalte() {
     regeln: karte('tos.jpg', [`# Terms of Service\n${C.tosStart}`, ...C.tos.map(([t, x], i) => `**§${i + 1} · ${t}**\n${x}`)]),
     verify: karte('verify.jpg', [`# Verify here\nClick the button below to get access to the server.\n\n> ✓ ${klein('Access to our mods and community')}\n> ✓ ${klein('Tickets, giveaways and reviews')}\n> ✓ ${klein('Takes one click')}`, `**By clicking Verify, you accept our Terms of Service:** ${kanal('regeln')}`],
       new ButtonBuilder().setCustomId('verify').setLabel('Verify').setEmoji(logo).setStyle(ButtonStyle.Secondary)),
+    // Normale Nachricht, damit Discord unter dem Link die Einladung mit Serverbild und Mitgliederzahl zeigt
+    ...(db.link && { permlink: { content: `# Perm Link\nThis link never expires. Save it so you always find your way back, and share it with your friends.\n\nhttps://discord.gg/${db.link}`, files: [bild('permlink.jpg')], allowedMentions: { parse: [] } } }),
     preise: karte('prices.jpg', ['# Prices\n' + C.preise.map(([a, b]) => `**${a}** · ${b}`).join('\n'), `Ready to order? Open a ticket in ${kanal('ticket')}.`]),
     ticket: karte('tickets.jpg', ['# Orders & Support\nPick a topic below. We will open a private channel that only you and the team can see.'],
       new StringSelectMenuBuilder().setCustomId('ticket').setPlaceholder('What is it about?').addOptions(C.tickets.map(t => ({ label: t.name, value: t.id, description: t.info, emoji: t.emoji })))),
@@ -233,7 +235,16 @@ async function emoji(bot) {
   const alle = await bot.application.emojis.fetch(), da = alle.find(e => e.name === 'afraid') || await bot.application.emojis.create({ attachment: path.join(__dirname, 'bilder', 'emoji.png'), name: 'afraid' });
   logo = { id: da.id, name: da.name };
 }
+// Link, der nie abläuft: die eigene Adresse des Servers, falls er eine hat, sonst eine dauerhafte Einladung, die der Bot einmal anlegt
+async function permLink(guild) {
+  let code = guild.vanityURLCode;
+  if (!code && db.link) code = await guild.client.fetchInvite(db.link).then(x => x.guild?.id === guild.id && !x.expiresTimestamp ? db.link : null, e => e.code === 10006 ? null : db.link); // 10006 = gelöscht
+  if (!code) code = (await guild.invites.create(db.kanaele.verify, { maxAge: 0, maxUses: 0, unique: true, reason: 'Perm link' })
+    .catch(async e => { console.error('Einladung nicht angelegt:', e.message); return (await guild.invites.fetch()).find(x => x.maxAge === 0 && x.maxUses === 0); }))?.code;
+  if (code && code !== db.link) { db.link = code; save(); }
+}
 async function posts(guild) {
+  await permLink(guild).catch(e => console.error('Perm-Link:', e.message));
   for (const [k, inhalt] of Object.entries(inhalte())) {
     if (!db.kanaele[k]) continue;
     const c = guild.channels.cache.get(db.kanaele[k]) || await guild.channels.fetch(db.kanaele[k]).catch(() => null); if (!c) continue;
@@ -411,4 +422,4 @@ async function start() {
   }
 }
 if (require.main === module) start();
-module.exports = { verschieben, schreibrechte, sperren, setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };
+module.exports = { permLink, verschieben, schreibrechte, sperren, setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };
