@@ -356,6 +356,8 @@ module.exports = {
  },
   // Kanäle, die in eine andere Kategorie gehören: Kanal -> Kategorie, in der sie früher waren
   "verschoben": { "wallpaper": "community", "songs": "community" },
+  // Personen, die früher eigene Voice-Rechte hatten und jetzt stattdessen die Rolle Homie bekommen
+  "homies": ["1315323877731340380", "1036354751182413864"],
   // Kanäle, in denen Member früher schreiben durften und jetzt nur noch lesen: Kanal -> frühere Beschreibung
   "gesperrt": { "songs": "Songs for your montages. Share a link, no files" }
 };

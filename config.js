@@ -28,7 +28,7 @@ module.exports = {
     ['Purchases', 'We only sell through tickets. The team will never DM you first about money.'],
   ],
 
-  // Rollen von oben nach unten. team: true = sieht Tickets und Team-Bereich, mod: true = darf moderieren, ban: true = darf zusätzlich bannen, voice: true = darf in den Talks verschieben und stummschalten, alt = frühere Farbe, wird automatisch ersetzt
+  // Rollen von oben nach unten. team: true = sieht Tickets und Team-Bereich, mod: true = darf moderieren, ban: true = darf zusätzlich bannen, voice: true = darf in alle Talks (auch Founder Talk), dort verschieben und stummschalten, alt = frühere Farbe, wird automatisch ersetzt
   rollen: [
     { key: 'owner',      name: 'ᴏᴡɴᴇʀ',               farbe: 0x8a63d8, alt: 0xa30f1b, team: true },
     { key: 'manager',    name: 'ᴄᴏ-ᴏᴡɴᴇʀ',            farbe: 0xa688e0, alt: 0xc2414b, team: true, mod: true, ban: true },
@@ -43,9 +43,6 @@ module.exports = {
     { key: 'homie',      name: 'ʜᴏᴍɪᴇ',               farbe: 0xe8dff5, voice: true },
     { key: 'member',     name: 'ᴍᴇᴍʙᴇʀ',              farbe: 0x8a8d93 },
   ],
-
-  // Einzelne Personen (Discord-ID), die Voice-Rechte wie Homie bekommen, ohne die Rolle zu haben (auch im Founder Talk)
-  voiceAusnahmen: ['1315323877731340380', '1036354751182413864'],
 
   // Frühere Kanäle, die der Bot wieder löscht (nur die, die er selbst angelegt hat)
   rollenWeg: ['system'],
