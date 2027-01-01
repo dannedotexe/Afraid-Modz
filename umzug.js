@@ -16,6 +16,9 @@ module.exports = {
   "🔒 ─ TEAM": "team"
  },
  "kanaele": {
+  "p_viewer": [
+   "🦋┃rpf-viewer"
+  ],
   "willkommen": [
    "👋・willkommen",
    "🦋┃welcome"

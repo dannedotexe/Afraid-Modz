@@ -124,7 +124,7 @@ module.exports = {
       ['p_openiv', '📁┃openiv', 'Open and edit GTA files'],
       ['p_winrar', '📦┃winrar', 'Unpack .rar and .zip files'],
       ['p_afix', '🧰┃archive-fix', 'Fix edited RPF archives'],
-      ['p_viewer', '🦋┃rpf-viewer', 'Look inside a mod before you install it'] ] },
+      ['p_viewer', '🦋┃mods-viewer', 'Look inside a mod before you install it'] ] },
     { key: 'booster', name: '━━━━ 💎 ʙᴏᴏsᴛᴇʀ ━━━━', zugang: 'lesen',  // Booster
       kanaele: [
       ['b_vorschau', '💎┃booster-preview', 'What you get for boosting the server'],
@@ -166,9 +166,9 @@ module.exports = {
     p_afix: { titel: 'ArchiveFix', bild: 'programs.jpg', text: 'Encrypts an .rpf again after you edited it, so the game can load it without OpenIV.',
       schritte: ['Download it from the creator\'s thread and unpack it', 'Start GTA V once and run `archivefix.exe fetch` to get the keys', 'Drag your edited .rpf onto **ArchiveFix.exe**'],
       hinweis: 'Mods for the FiveM `mods` folder do **not** need this. Only use the link from the creator, there are many fake copies.', link: 'https://gtaforums.com/topic/871168-affix-fix-your-rpf-archives-and-work-without-openiv/', knopf: 'GTAForums' },
-    p_viewer: { titel: 'Afraid RPF Viewer', bild: 'viewer.jpg', text: 'Our own tool. See weapon skins and clothing in 3D, plus textures, BloodFX and minimaps, without starting the game.',
+    p_viewer: { titel: 'Afraid Mods Viewer', bild: 'viewer.jpg', text: 'Our own tool. See weapon skins and clothing in 3D, plus textures, BloodFX and minimaps, without starting the game.',
       schritte: ['Download the file below', 'Double-click it, it opens in your browser', 'Drag an .rpf or .zip into the window'],
-      hinweis: 'Your files stay on your PC, nothing gets uploaded. Works without internet.', datei: 'Afraid_RPF_Viewer.html' },
+      hinweis: 'Your files stay on your PC, nothing gets uploaded. Works without internet.', datei: 'Afraid_Mods_Viewer.html' },
   },
 
   // Text im Kanal "mod-paths"
