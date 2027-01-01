@@ -29,18 +29,19 @@ module.exports = {
   ],
 
   // Rollen von oben nach unten. team: true = sieht Tickets und Team-Bereich, mod: true = darf moderieren, ban: true = darf zusätzlich bannen, voice: true = darf in die Talks und den Homie Talk, dort verschieben und stummschalten, founder: true = darf in den Founder Talk, alt = frühere Farbe, wird automatisch ersetzt
+  // verlauf = zweite Farbe für den Farbverlauf ('holo' = Hologramm). Geht nur, solange der Server die Rollenstile durch Boosts hat.
   rollen: [
-    { key: 'owner',      name: 'ᴏᴡɴᴇʀ',               farbe: 0x8a63d8, alt: 0xa30f1b, team: true, founder: true },
-    { key: 'manager',    name: 'ᴄᴏ-ᴏᴡɴᴇʀ',            farbe: 0xa688e0, alt: 0xc2414b, team: true, founder: true, mod: true, ban: true },
-    { key: 'mod',        name: 'ᴍᴏᴅᴇʀᴀᴛᴏʀ',           farbe: 0xc3b1ec, alt: 0xe0777f, team: true, mod: true },
-    { key: 'designer',   name: 'ᴅᴇsɪɢɴᴇʀ',            farbe: 0xd9d9de, postet: true },
-    { key: 'creator',    name: 'ᴄᴏɴᴛᴇɴᴛ ᴄʀᴇᴀᴛᴏʀ',     farbe: 0xb388ff },
-    { key: 'media',      name: 'ᴍᴇᴅɪᴀ',               farbe: 0xd3a6e8 }, // darf in 📸┃media posten
-    { key: 'partner',    name: 'ᴘᴀʀᴛɴᴇʀ',             farbe: 0x7f8c9b },
-    { key: 'vip',        name: 'ᴠɪᴘ',                 farbe: 0xe6c35c },
-    { key: 'kunde',      name: 'ᴄᴜsᴛᴏᴍᴇʀ',            farbe: 0x6fbf8b },
-    { key: 'booster',    name: 'ʙᴏᴏsᴛᴇʀ',             farbe: 0xf47fff },
-    { key: 'homie',      name: 'ʜᴏᴍɪᴇ',               farbe: 0xe8dff5, voice: true },
+    { key: 'owner',      name: 'ᴏᴡɴᴇʀ',               farbe: 0x8a63d8, verlauf: 'holo', alt: 0xa30f1b, team: true, founder: true },
+    { key: 'manager',    name: 'ᴄᴏ-ᴏᴡɴᴇʀ',            farbe: 0xa688e0, verlauf: 0xff8fd8, alt: 0xc2414b, team: true, founder: true, mod: true, ban: true },
+    { key: 'mod',        name: 'ᴍᴏᴅᴇʀᴀᴛᴏʀ',           farbe: 0xc3b1ec, verlauf: 0x7fb2ff, alt: 0xe0777f, team: true, mod: true },
+    { key: 'designer',   name: 'ᴅᴇsɪɢɴᴇʀ',            farbe: 0xd9d9de, verlauf: 0xff9a5c, postet: true },
+    { key: 'creator',    name: 'ᴄᴏɴᴛᴇɴᴛ ᴄʀᴇᴀᴛᴏʀ',     farbe: 0xb388ff, verlauf: 0x5ce1e6 },
+    { key: 'media',      name: 'ᴍᴇᴅɪᴀ',               farbe: 0xd3a6e8, verlauf: 0xff8fa3 }, // darf in 📸┃media posten
+    { key: 'partner',    name: 'ᴘᴀʀᴛɴᴇʀ',             farbe: 0x7f8c9b, verlauf: 0xc9d6e6 },
+    { key: 'vip',        name: 'ᴠɪᴘ',                 farbe: 0xe6c35c, verlauf: 0xfff3c4 },
+    { key: 'kunde',      name: 'ᴄᴜsᴛᴏᴍᴇʀ',            farbe: 0x6fbf8b, verlauf: 0xb8f2a0 },
+    { key: 'booster',    name: 'ʙᴏᴏsᴛᴇʀ',             farbe: 0xf47fff, verlauf: 0x9b6bff },
+    { key: 'homie',      name: 'ʜᴏᴍɪᴇ',               farbe: 0xe8dff5, verlauf: 0xb48cff, voice: true },
     { key: 'member',     name: 'ᴍᴇᴍʙᴇʀ',              farbe: 0x8a8d93 },
   ],
 

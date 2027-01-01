@@ -255,6 +255,19 @@ async function farben(guild) {
     if (da && da.colors.primaryColor === r.alt) await da.setColors({ primaryColor: r.farbe }).catch(e => console.error(`Farbe von ${r.name} nicht geändert:`, e.message));
   }
 }
+// Farbverläufe: einmal pro Rolle. Die jetzige Farbe bleibt die erste, wer schon einen Verlauf hat, behält ihn
+async function verlaeufe(guild) {
+  if (!guild.features.includes('ENHANCED_ROLE_COLORS')) return;
+  await guild.roles.fetch(); db.verlauf ??= {};
+  for (const r of C.rollen) {
+    const da = r.verlauf && !db.verlauf[r.key] && guild.roles.cache.get(db.rollen[r.key]); if (!da) continue;
+    if (da.colors.secondaryColor == null) {
+      const neu = r.verlauf === 'holo' ? { primaryColor: 11127295, secondaryColor: 16759788, tertiaryColor: 16761760 } : { primaryColor: da.colors.primaryColor || r.farbe, secondaryColor: r.verlauf };
+      if (!await da.setColors(neu).then(() => true, e => console.error(`Verlauf von ${r.name} nicht gesetzt:`, e.message))) continue;
+    }
+    db.verlauf[r.key] = true; save();
+  }
+}
 async function emoji(bot) {
   const alle = await bot.application.emojis.fetch(), da = alle.find(e => e.name === 'afraid') || await bot.application.emojis.create({ attachment: path.join(__dirname, 'bilder', 'emoji.png'), name: 'afraid' });
   logo = { id: da.id, name: da.name };
@@ -480,7 +493,7 @@ async function start() {
       await g.roles.fetch(); await g.channels.fetch(); if (!C.rollen.some(r => g.roles.cache.has(db.rollen[r.key]))) continue; // noch nicht eingerichtet
       for (const f of [rollenAnlegen, booster, rollenrechte, neueKanaele, verschieben, absichern, voicerechte, homies, founder, schreibrechte, sperren]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
     }
-    for (const g of bot.guilds.cache.values()) await farben(g).catch(e => console.error('Rollenfarben:', e.message));
+    for (const g of bot.guilds.cache.values()) { await farben(g).catch(e => console.error('Rollenfarben:', e.message)); await verlaeufe(g).catch(e => console.error('Farbverläufe:', e.message)); }
     if (Object.keys(db.posts).length) for (const g of bot.guilds.cache.values()) await posts(g).catch(e => console.error('Nachrichten nicht aktualisiert:', e.message)); // neue Bilder und Texte nach einem Update
     for (const g of bot.guilds.cache.values()) if (g.roles.cache.has(rolle('member'))) { await beitraege(g).catch(e => console.error('Beiträge:', e.message)); await linksTauschen(g).catch(e => console.error('Links:', e.message)); await fremdePosten(g).catch(e => console.error('Fremde Mods:', e.message)); }
     // Zuletzt, weil Discord pro Kanal nur 2 Umbenennungen in 10 Minuten erlaubt und sonst wartet
@@ -502,4 +515,4 @@ async function start() {
   }
 }
 if (require.main === module) start();
-module.exports = { booster, beitraege, linksTauschen, fremdePosten, founder, homies, permLink, verschieben, schreibrechte, sperren, setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };
+module.exports = { verlaeufe, booster, beitraege, linksTauschen, fremdePosten, founder, homies, permLink, verschieben, schreibrechte, sperren, setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };
