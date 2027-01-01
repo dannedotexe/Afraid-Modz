@@ -40,7 +40,7 @@ const SCHRIFT = { normal: t => t, klein, fett: t => t.replace(/[a-z]/gi, c => St
 const block = t => (SCHRIFT[C.schrift] || SCHRIFT.normal)(t);
 
 // ── Rechte pro Kanal ─────────────────────────────
-function rechte(guild, zugang, voice, posten) {
+function rechte(guild, zugang, voice, posten, schreiber) {
   const alle = guild.roles.everyone.id, o = [];
   const add = (id, allow = [], deny = []) => id && o.push({ id, allow, deny });
   const nurLesen = [P.SendMessages];
@@ -53,6 +53,7 @@ function rechte(guild, zugang, voice, posten) {
   }
   if (voice && zugang === 'schreiben') C.rollen.filter(r => r.voice).forEach(r => add(rolle(r.key), VOICERECHTE));
   if (posten) C.rollen.filter(r => r.postet).forEach(r => add(rolle(r.key), [...LESEN, ...SCHREIBEN]));
+  if (schreiber) add(rolle(schreiber), [...LESEN, ...SCHREIBEN]);
   teamIds().forEach(id => add(id, voice ? [P.ViewChannel, ...REDEN] : [...LESEN, ...SCHREIBEN]));
   add(guild.members.me.id, voice ? [P.ViewChannel, P.Connect, P.ManageChannels] : [...LESEN, ...SCHREIBEN, P.ManageChannels, P.ManageMessages]);
   return o;
@@ -74,10 +75,10 @@ async function kanaeleAnlegen(guild, fehlt, melde = () => {}) {
       db.kanaele[kk] = kat.id; save();
     }
     if (kat) vorher = kat; else continue; // Kategorie wurde von Hand gelöscht
-    for (const [key, roh, topic, zugang] of b.kanaele) {
+    for (const [key, roh, topic, zugang, schreiber] of b.kanaele) {
       if (!fehlt(key)) continue;
       const name = block(roh), da = guild.channels.cache.find(c => c.name === name && c.parentId === kat.id);
-      const c = da || await guild.channels.create({ name, type: b.voice ? CT.GuildVoice : CT.GuildText, parent: kat.id, topic: b.voice ? undefined : (topic || undefined), permissionOverwrites: rechte(guild, zugang || b.zugang, b.voice, b.posten) });
+      const c = da || await guild.channels.create({ name, type: b.voice ? CT.GuildVoice : CT.GuildText, parent: kat.id, topic: b.voice ? undefined : (topic || undefined), permissionOverwrites: rechte(guild, zugang || b.zugang, b.voice, b.posten, schreiber) });
       db.kanaele[key] = c.id; db.namen[key] = name; save();
     }
   }
@@ -93,6 +94,7 @@ async function setup(guild, melde = () => {}) {
   await rollenrechte(guild);
   await absichern(guild);
   await voicerechte(guild);
+  await schreibrechte(guild);
   await farben(guild);
   await posts(guild);
   if (!guild.icon) await guild.setIcon(path.join(__dirname, 'bilder', 'icon.png')).catch(() => {});
@@ -182,6 +184,19 @@ async function voicerechte(guild) {
   for (const b of C.bereiche.filter(b => b.voice)) for (const [k, zugang] of [['kat_' + b.key, b.zugang], ...b.kanaele.map(x => [x[0], x[3] || b.zugang])]) for (const r of C.rollen.filter(r => r.voice)) {
     const c = guild.channels.cache.get(db.kanaele[k]), id = rolle(r.key); if (!c || !id || zugang !== 'schreiben' || db.voiceFertig[c.id + id]) continue;
     if (await c.permissionOverwrites.edit(id, { ViewChannel: true, Connect: true, Speak: true, Stream: true, MoveMembers: true, MuteMembers: true }).then(() => true, e => console.error(`Voice-Rechte in ${c.name}:`, e.message))) { db.voiceFertig[c.id + id] = true; save(); }
+  }
+}
+// Kanäle, in denen nur eine bestimmte Rolle posten darf: in schon bestehenden Kanälen einmal umstellen (spätere eigene Änderungen bleiben)
+async function schreibrechte(guild) {
+  db.schreibFertig ??= {};
+  for (const [key, , topic, , wer] of C.bereiche.flatMap(b => b.kanaele)) {
+    const c = wer && guild.channels.cache.get(db.kanaele[key]), id = wer && rolle(wer), member = rolle('member'); if (!c || !id || !member || db.schreibFertig[c.id + id]) continue;
+    try {
+      await c.permissionOverwrites.edit(id, { ViewChannel: true, ReadMessageHistory: true, SendMessages: true, AttachFiles: true, EmbedLinks: true, AddReactions: true });
+      await c.permissionOverwrites.edit(member, { ViewChannel: true, ReadMessageHistory: true, AddReactions: true, SendMessages: false, SendMessagesInThreads: false });
+      if (topic && !c.topic) await c.setTopic(topic);
+      db.schreibFertig[c.id + id] = true; save();
+    } catch (e) { console.error(`Schreibrechte in ${c.name}:`, e.message); }
   }
 }
 // Bestehende Rollen umfärben, aber nur, wenn noch die frühere Farbe drauf ist (eigene Farben bleiben)
@@ -343,7 +358,7 @@ async function start() {
     for (const g of bot.guilds.cache.values()) await aufraeumen(g).catch(e => console.error('Aufräumen:', e.message));
     for (const g of bot.guilds.cache.values()) {
       await g.roles.fetch(); await g.channels.fetch(); if (!C.rollen.some(r => g.roles.cache.has(db.rollen[r.key]))) continue; // noch nicht eingerichtet
-      for (const f of [rollenAnlegen, rollenrechte, neueKanaele, absichern, voicerechte]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
+      for (const f of [rollenAnlegen, rollenrechte, neueKanaele, absichern, voicerechte, schreibrechte]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
     }
     for (const g of bot.guilds.cache.values()) await farben(g).catch(e => console.error('Rollenfarben:', e.message));
     if (Object.keys(db.posts).length) for (const g of bot.guilds.cache.values()) await posts(g).catch(e => console.error('Nachrichten nicht aktualisiert:', e.message)); // neue Bilder und Texte nach einem Update
@@ -363,4 +378,4 @@ async function start() {
   }
 }
 if (require.main === module) start();
-module.exports = { setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };
+module.exports = { schreibrechte, setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };

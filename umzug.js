@@ -232,6 +232,7 @@ module.exports = {
   "b_vorschau": "Das bekommt ihr, wenn ihr den Server boostet"
  },
  "rollen": {
+    "media": ["Media", "📸 Media"],
   "owner": [
    "👑 Owner",
    "👑┃Owner",

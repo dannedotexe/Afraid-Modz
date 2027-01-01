@@ -35,6 +35,7 @@ module.exports = {
     { key: 'mod',        name: 'ᴍᴏᴅᴇʀᴀᴛᴏʀ',           farbe: 0xc3b1ec, alt: 0xe0777f, team: true, mod: true },
     { key: 'designer',   name: 'ᴅᴇsɪɢɴᴇʀ',            farbe: 0xd9d9de, postet: true },
     { key: 'creator',    name: 'ᴄᴏɴᴛᴇɴᴛ ᴄʀᴇᴀᴛᴏʀ',     farbe: 0xb388ff },
+    { key: 'media',      name: 'ᴍᴇᴅɪᴀ',               farbe: 0xd3a6e8 }, // darf in 📸┃media posten
     { key: 'partner',    name: 'ᴘᴀʀᴛɴᴇʀ',             farbe: 0x7f8c9b },
     { key: 'vip',        name: 'ᴠɪᴘ',                 farbe: 0xe6c35c },
     { key: 'kunde',      name: 'ᴄᴜsᴛᴏᴍᴇʀ',            farbe: 0x6fbf8b },
@@ -73,7 +74,7 @@ module.exports = {
     { key: 'community', name: '━━━━ 💬 ᴄᴏᴍᴍᴜɴɪᴛʏ ━━━━', zugang: 'schreiben',  // Community
       kanaele: [
       ['chat', '💬┃chat'],
-      ['media', '📸┃media'],
+      ['media', '📸┃media', 'Only the Media role can post here', 'lesen', 'media'], // letzter Wert: Rolle, die hier posten darf
       ['modsuche', '🔎┃mod-search', 'Looking for a mod? Tell us what you need'],
       ['ideen', '💡┃suggestions'],
       ['befehle', '🤖┃commands'],
