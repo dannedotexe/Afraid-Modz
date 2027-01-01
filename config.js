@@ -83,6 +83,7 @@ module.exports = {
       kanaele: [
       ['o_redux', '🦋┃afraid-redux'],
       ['o_revo', '🦋┃afraid-revolver'],
+      ['o_karabiner', '🦋┃afraid-carbine'],
       ['o_gunpack', '🦋┃afraid-gunpack'],
       ['o_blood', '🦋┃afraid-bloodfx'],
       ['o_map', '🦋┃afraid-minimap'],
