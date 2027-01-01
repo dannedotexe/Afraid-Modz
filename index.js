@@ -117,13 +117,13 @@ function programm(p) {
   return k;
 }
 function inhalte() {
-  const kanal = k => `<#${db.kanaele[k]}>`;
+  const kanal = k => `<#${db.kanaele[k]}>`, zeichen = logo.id ? `<:${logo.name}:${logo.id}>` : logo;
   return {
     regeln: karte('tos.jpg', [`# Terms of Service\n${C.tosStart}`, ...C.tos.map(([t, x], i) => `**§${i + 1} · ${t}**\n${x}`)]),
     verify: karte('verify.jpg', [`# Verify here\nClick the button below to get access to the server.\n\n> ✓ ${klein('Access to our mods and community')}\n> ✓ ${klein('Tickets, giveaways and reviews')}\n> ✓ ${klein('Takes one click')}`, `**By clicking Verify, you accept our Terms of Service:** ${kanal('regeln')}`],
       new ButtonBuilder().setCustomId('verify').setLabel('Verify').setEmoji(logo).setStyle(ButtonStyle.Secondary)),
     // Normale Nachricht, damit Discord unter dem Link die Einladung mit Serverbild und Mitgliederzahl zeigt
-    ...(db.link && { permlink: { content: `# Perm Link\nThis link never expires. Save it so you always find your way back, and share it with your friends.\n\nhttps://discord.gg/${db.link}`, files: [bild('permlink.jpg')], allowedMentions: { parse: [] } } }),
+    ...(db.link && { permlink: { content: `${zeichen} https://discord.gg/${db.link} ${zeichen}`, allowedMentions: { parse: [] } } }),
     preise: karte('prices.jpg', ['# Prices\n' + C.preise.map(([a, b]) => `**${a}** · ${b}`).join('\n'), `Ready to order? Open a ticket in ${kanal('ticket')}.`]),
     ticket: karte('tickets.jpg', ['# Orders & Support\nPick a topic below. We will open a private channel that only you and the team can see.'],
       new StringSelectMenuBuilder().setCustomId('ticket').setPlaceholder('What is it about?').addOptions(C.tickets.map(t => ({ label: t.name, value: t.id, description: t.info, emoji: t.emoji })))),
