@@ -190,7 +190,7 @@ async function voicerechte(guild) {
   db.voiceFertig ??= {};
   const wer = [...C.rollen.filter(r => r.voice).map(r => [rolle(r.key), D.OverwriteType.Role]), ...C.voiceAusnahmen.map(id => [id, D.OverwriteType.Member])];
   for (const b of C.bereiche.filter(b => b.voice)) for (const [k, zugang] of [['kat_' + b.key, b.zugang], ...b.kanaele.map(x => [x[0], x[3] || b.zugang])]) for (const [id, type] of wer) {
-    const c = guild.channels.cache.get(db.kanaele[k]); if (!c || !id || zugang !== 'schreiben' || db.voiceFertig[c.id + id]) continue;
+    const c = guild.channels.cache.get(db.kanaele[k]); if (!c || !id || (zugang !== 'schreiben' && type === D.OverwriteType.Role) || db.voiceFertig[c.id + id]) continue; // Ausnahmen gelten auch im Founder Talk
     if (await c.permissionOverwrites.edit(id, { ViewChannel: true, Connect: true, Speak: true, Stream: true, MoveMembers: true, MuteMembers: true }, { type }).then(() => true, e => console.error(`Voice-Rechte in ${c.name}:`, e.message))) { db.voiceFertig[c.id + id] = true; save(); }
   }
 }
