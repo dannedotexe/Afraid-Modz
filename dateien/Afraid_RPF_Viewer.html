@@ -1426,7 +1426,7 @@ function mesh(d, find) {
   const g = new THREE.Group();
   for (const p of d.parts) {
     const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(p.pos, 3)); b.setAttribute('uv', new THREE.BufferAttribute(p.uv, 2)); b.setIndex(new THREE.BufferAttribute(p.ix, 1)); if (p.nor) b.setAttribute('normal', new THREE.BufferAttribute(p.nor, 3)); else b.computeVertexNormals();
-    const s = d.shaders[p.sh] || { diff: '', glow: 0, bucket: 0 }, t = find(s.diff), m = new THREE.MeshPhongMaterial({ side: THREE.DoubleSide, shininess: 34, specular: 0x2b2b30, color: t ? 0xffffff : 0x8d8898 });
+    const s = d.shaders[p.sh] || { diff: '', glow: 0, bucket: 0 }, t = find(s.diff, d), m = new THREE.MeshPhongMaterial({ side: THREE.DoubleSide, shininess: 34, specular: 0x2b2b30, color: t ? 0xffffff : 0x8d8898 });
     if (t) { m.map = t.map; if (s.glow > 0) { m.emissive.set(0xffffff); m.emissiveMap = t.map; m.emissiveIntensity = Math.min(.9, .35 + s.glow * .12); } if (t.alpha && (s.bucket === 1 || s.bucket === 2)) { m.transparent = true; m.depthWrite = false; } else if (t.alpha && s.bucket === 3) m.alphaTest = .4; }
     else if (s.diff) missing.add(s.diff);
     m.wireframe = $('wire').getAttribute('aria-pressed') === 'true'; const o = new THREE.Mesh(b, m); if (p.m) o.applyMatrix4(p.m); g.add(o);
@@ -1519,7 +1519,8 @@ async function three(it, me) {
   let V = []; if (it.kind === 'cloth') { const m = it.base.split('^').pop().match(/^(.+?)_(\d{3})/); if (m) { V = Y.filter(f => new RegExp('(^|\\^)' + m[1].replace(/\W/g, '') + '_diff_' + m[2] + '_', 'i').test(f.name)).sort((a, b) => a.name < b.name ? -1 : 1); for (const f of V) f.first = (await dictOf(f).catch(() => []))[0]; V = V.filter(f => f.first); } }
   if (!ok()) { let sum = 0; for (const p of [it.p, ...packs.filter(q => q !== it.p)]) for (const f of p.files) if (!ok() && ext(f.name) === 'ytd' && !f.bad && !own.includes(f) && (sum += f.size) < 9e7) await dictOf(f).then(add).catch(() => { }); }
   if (me !== job) return;
-  let vi = 0; const find = n => { const t = V.length && it.kind === 'cloth' ? V[vi].first : pool.get((n || '').toLowerCase()); return t ? gpu(t) : null; };
+  // A texture stored inside the model wins over a loose one with the same name, as in the game
+  let vi = 0, used = new Set(); const find = (n, d) => { const k = (n || '').toLowerCase(), t = V.length && it.kind === 'cloth' ? V[vi].first : d.emb.find(x => x.name.toLowerCase() === k) || pool.get(k); if (t) used.add(t); return t ? gpu(t) : null; };
   const build = keep => {
     const v = [cam.position.clone(), ctl.target.clone(), home && home.moved]; drop3(); root = new THREE.Group(); let tri = 0; all.forEach(d => d.parts.forEach(p => tri += p.ix.length / 3));
     D.forEach(d => root.add(mesh(d, find)));
@@ -1527,7 +1528,7 @@ async function three(it, me) {
     S.add(root); home = { cloth: it.kind === 'cloth' }; if (!root.children.some(g => g.children.length)) { busy(T('none')); return; }
     frame(); if (keep) { cam.position.copy(v[0]); ctl.target.copy(v[1]); home.moved = v[2]; }
     $('mag').hidden = !magG; $('vari').hidden = V.length < 2; $('vari').textContent = T('vari') + ' ' + (vi + 1) + ' / ' + V.length;
-    const tx = new Set(V.length ? V.map(f => f.first) : [...want].map(w => pool.get(w)).filter(Boolean)); $('facts').textContent = num(tri) + ' ' + T('tris') + ', ' + num(tx.size) + ' ' + (tx.size === 1 ? T('texs1') : T('texs')); $('msg').textContent = ''; $('msg').hidden = true;
+    const tx = new Set(V.length ? V.map(f => f.first) : used); $('facts').textContent = num(tri) + ' ' + T('tris') + ', ' + num(tx.size) + ' ' + (tx.size === 1 ? T('texs1') : T('texs')); $('msg').textContent = ''; $('msg').hidden = true;
     if (missing.size) $('facts').textContent += '. ' + T('notex') + [...missing].slice(0, 3).join(', '); return tx;
   };
   const tx = build(); $('vari').onclick = () => { vi = (vi + 1) % V.length; build(true); };

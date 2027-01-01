@@ -83,6 +83,13 @@ async function kanaeleAnlegen(guild, fehlt, melde = () => {}) {
     }
   }
 }
+// Kanäle in ihre neue Kategorie schieben, aber nur, wenn sie noch in der früheren liegen (selbst verschobene bleiben)
+async function verschieben(guild) {
+  for (const b of C.bereiche) for (const [key] of b.kanaele) {
+    const c = guild.channels.cache.get(db.kanaele[key]), von = db.kanaele['kat_' + ALT.verschoben[key]], nach = db.kanaele['kat_' + b.key];
+    if (c && von && nach && c.parentId === von && guild.channels.cache.has(nach)) await c.setParent(nach, { lockPermissions: false }).catch(e => console.error(`${c.name} nicht verschoben:`, e.message));
+  }
+}
 // Nach einem Update: nur ganz neue Kanäle anlegen. Was jemand gelöscht hat, bleibt gelöscht.
 const neueKanaele = guild => kanaeleAnlegen(guild, k => !db.kanaele[k]);
 async function setup(guild, melde = () => {}) {
@@ -360,7 +367,7 @@ async function start() {
     for (const g of bot.guilds.cache.values()) await aufraeumen(g).catch(e => console.error('Aufräumen:', e.message));
     for (const g of bot.guilds.cache.values()) {
       await g.roles.fetch(); await g.channels.fetch(); if (!C.rollen.some(r => g.roles.cache.has(db.rollen[r.key]))) continue; // noch nicht eingerichtet
-      for (const f of [rollenAnlegen, rollenrechte, neueKanaele, absichern, voicerechte, schreibrechte]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
+      for (const f of [rollenAnlegen, rollenrechte, neueKanaele, verschieben, absichern, voicerechte, schreibrechte]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
     }
     for (const g of bot.guilds.cache.values()) await farben(g).catch(e => console.error('Rollenfarben:', e.message));
     if (Object.keys(db.posts).length) for (const g of bot.guilds.cache.values()) await posts(g).catch(e => console.error('Nachrichten nicht aktualisiert:', e.message)); // neue Bilder und Texte nach einem Update
@@ -380,4 +387,4 @@ async function start() {
   }
 }
 if (require.main === module) start();
-module.exports = { schreibrechte, setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };
+module.exports = { verschieben, schreibrechte, setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };

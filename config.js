@@ -77,9 +77,7 @@ module.exports = {
       ['media', '📸┃media', 'Only the Media role can post here', 'lesen', 'media'], // letzter Wert: Rolle, die hier posten darf
       ['modsuche', '🔎┃mod-search', 'Looking for a mod? Tell us what you need'],
       ['ideen', '💡┃suggestions'],
-      ['befehle', '🤖┃commands'],
-      ['wallpaper', '🌄┃wallpapers', 'Wallpapers for your PC and phone', 'lesen'],
-      ['songs', '🎵┃montage-songs', 'Songs for your montages. Share a link, no files'] ] },
+      ['befehle', '🤖┃commands'] ] },
     { key: 'eigene', name: '━━━━ 🦋 ᴀғʀᴀɪᴅ ᴍᴏᴅs ━━━━', zugang: 'lesen', posten: true,  // Afraid Mods
       kanaele: [
       ['o_redux', '🦋┃afraid-redux'],
@@ -114,6 +112,10 @@ module.exports = {
       ['tutorial', '🎬┃tutorials'],
       ['reshade', '🌈┃reshade'],
       ['fix', '🔧┃fixes'] ] },
+    { key: 'extras', name: '━━━━ ✨ ᴇxᴛʀᴀs ━━━━', zugang: 'lesen',  // Extras
+      kanaele: [
+      ['wallpaper', '🌄┃wallpapers', 'Wallpapers for your PC and phone'],
+      ['songs', '🎵┃montage-songs', 'Songs for your montages. Share a link, no files', 'schreiben'] ] },
     { key: 'programme', name: '━━━━ 💻 ᴘʀᴏɢʀᴀᴍs ━━━━', zugang: 'lesen',  // Programs
       kanaele: [
       ['p_openiv', '📁┃openiv', 'Open and edit GTA files'],

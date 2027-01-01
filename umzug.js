@@ -349,5 +349,7 @@ module.exports = {
    "🔒 ─ TEAM",
    "── ✦ 𝕿𝖊𝖆𝖒 ✦ ──"
   ]
- }
+ },
+  // Kanäle, die in eine andere Kategorie gehören: Kanal -> Kategorie, in der sie früher waren
+  "verschoben": { "wallpaper": "community", "songs": "community" }
 };
