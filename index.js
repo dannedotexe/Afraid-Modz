@@ -321,7 +321,7 @@ async function onInteraction(i) {
     if (i.customId === 'verify') {
       await i.deferReply({ flags: MessageFlags.Ephemeral }); // sofort antworten, sonst bricht Discord nach 3 Sekunden ab
       const id = rolle('member'), schon = i.member.roles.cache.has(id); if (!schon) await i.member.roles.add(id);
-      const k = karte(null, [schon ? `**You are already verified.** You have <@&${id}>.` : `**Verified.** You now have <@&${id}>.`, `Start here: <#${db.kanaele.chat}>`]);
+      const k = karte(null, [schon ? `**You are already verified.** You have <@&${id}>.` : `**Verified.** You now have <@&${id}>.`]);
       return i.editReply({ ...k, flags: MessageFlags.IsComponentsV2 });
     }
     if (i.customId === 'claim') { if (!istTeam(i.member)) return antwort(i, 'Only the team can do that.'); return i.reply({ embeds: [embed().setDescription(`🙋 ${i.user} is taking care of this ticket.`)] }); }
