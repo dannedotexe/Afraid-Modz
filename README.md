@@ -8,6 +8,10 @@ Discord-Bot für den Afraid-Modz-Server (discord.js 14). Rollen, Kanäle, Texte 
 
     bash <(curl -fsSL https://raw.githubusercontent.com/dannedotexe/Afraid-Modz/main/deploy/cloudshell.sh)
 
-**Auf der VM nachschauen:** `pm2 logs afraid-modz` und `journalctl -u afraid-autodeploy -n 30`
+**Nachschauen, ob alles läuft (in der Oracle Cloud Shell):**
+
+    bash <(curl -fsSL https://raw.githubusercontent.com/dannedotexe/Afraid-Modz/main/deploy/check.sh)
+
+**Direkt auf der VM:** `pm2 logs afraid-modz` und `journalctl -u afraid-autodeploy -n 30`
 
 Der Token liegt nur in `.env` auf der VM und gehört nie ins Repo.
