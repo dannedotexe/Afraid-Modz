@@ -435,8 +435,25 @@ async function onJoin(m) {
   const c = m.guild.channels.cache.get(db.kanaele.willkommen); if (!c) return;
   await c.send({ content: `${m}`, files: [bild('welcome.jpg')], embeds: [embed().setTitle(`Welcome to ${C.name}`).setDescription(`Hey ${m}, great to have you here.\n\nRead our <#${db.kanaele.regeln}> and unlock the server in <#${db.kanaele.verify}>.`).setThumbnail(m.user.displayAvatarURL({ size: 256 })).setImage('attachment://welcome.jpg').setFooter({ text: `You are member #${m.guild.memberCount}` })] });
 }
+// Discord legt beim ersten Boost selbst eine Booster-Rolle an. Dann gibt es nur noch diese: Aussehen und Kanalrechte übernehmen, unsere löschen
+async function booster(guild) {
+  await guild.roles.fetch(); const dc = guild.roles.premiumSubscriberRole, id = db.rollen.booster, alt = guild.roles.cache.get(id), r = C.rollen.find(x => x.key === 'booster');
+  if (!dc || !id || dc.id === id) return;
+  await dc.edit({ name: r.name, colors: { primaryColor: alt?.colors.primaryColor ?? r.farbe }, hoist: true });
+  if (alt) {
+    await dc.setPosition(alt.position).catch(e => console.error('Booster-Rolle nicht verschoben:', e.message));
+    for (const c of guild.channels.cache.values()) {
+      const o = c.permissionOverwrites?.cache.get(id); if (!o) continue;
+      await c.permissionOverwrites.edit(dc.id, { ...Object.fromEntries(o.allow.toArray().map(x => [x, true])), ...Object.fromEntries(o.deny.toArray().map(x => [x, false])) });
+    }
+  }
+  db.rollen.booster = dc.id; save();
+  if (alt) await alt.delete('Nur noch eine Booster-Rolle'); console.log('Booster-Rollen zusammengelegt.');
+}
 async function onUpdate(alt, neu) {
-  const id = rolle('booster'); if (!id || !!alt.premiumSince === !!neu.premiumSince) return;
+  if (!!alt.premiumSince === !!neu.premiumSince) return;
+  await booster(neu.guild).catch(e => console.error('Booster-Rolle:', e.message));
+  const id = rolle('booster'); if (!id || neu.guild.roles.premiumSubscriberRole?.id === id) return; // die von Discord vergibt Discord selbst
   await (neu.premiumSince ? neu.roles.add(id) : neu.roles.remove(id));
 }
 
@@ -461,7 +478,7 @@ async function start() {
     for (const g of bot.guilds.cache.values()) await aufraeumen(g).catch(e => console.error('Aufräumen:', e.message));
     for (const g of bot.guilds.cache.values()) {
       await g.roles.fetch(); await g.channels.fetch(); if (!C.rollen.some(r => g.roles.cache.has(db.rollen[r.key]))) continue; // noch nicht eingerichtet
-      for (const f of [rollenAnlegen, rollenrechte, neueKanaele, verschieben, absichern, voicerechte, homies, founder, schreibrechte, sperren]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
+      for (const f of [rollenAnlegen, booster, rollenrechte, neueKanaele, verschieben, absichern, voicerechte, homies, founder, schreibrechte, sperren]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
     }
     for (const g of bot.guilds.cache.values()) await farben(g).catch(e => console.error('Rollenfarben:', e.message));
     if (Object.keys(db.posts).length) for (const g of bot.guilds.cache.values()) await posts(g).catch(e => console.error('Nachrichten nicht aktualisiert:', e.message)); // neue Bilder und Texte nach einem Update
@@ -485,4 +502,4 @@ async function start() {
   }
 }
 if (require.main === module) start();
-module.exports = { beitraege, linksTauschen, fremdePosten, founder, homies, permLink, verschieben, schreibrechte, sperren, setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };
+module.exports = { booster, beitraege, linksTauschen, fremdePosten, founder, homies, permLink, verschieben, schreibrechte, sperren, setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };
