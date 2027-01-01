@@ -1,6 +1,6 @@
 const fs = require('fs'), path = require('path'), readline = require('readline');
 const D = require('discord.js');
-const C = require('./config'), ALT = require('./umzug');
+const C = require('./config'), ALT = require('./umzug'), FREMDE = require('./fremde');
 const { PermissionFlagsBits: P, ChannelType: CT, EmbedBuilder, ActionRowBuilder: Row, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, AttachmentBuilder, SlashCommandBuilder, MessageFlags } = D;
 
 const ENV = path.join(__dirname, '.env'), DB = path.join(__dirname, 'daten.json');
@@ -278,6 +278,15 @@ async function posts(guild) {
     db.posts[k] = (await c.send(inhalt)).id; save(); if (alt) await alt.delete().catch(() => {});
   }
 }
+// Mods von anderen (fremde.js): jeder Eintrag einmal, ohne Benachrichtigung. Gelöschte Posts kommen nicht wieder.
+async function fremdePosten(guild, pause = 1500) {
+  db.fremde ??= {};
+  for (const f of FREMDE) {
+    const c = guild.channels.cache.get(db.kanaele[f.kanal]); if (!c || db.fremde[f.link]) continue;
+    try { db.fremde[f.link] = (await c.send({ content: f.text, allowedMentions: { parse: [] }, flags: MessageFlags.SuppressNotifications })).id; save(); } catch (e) { console.error(`${f.link} nicht gepostet:`, e.message); }
+    await new Promise(r => setTimeout(r, pause));
+  }
+}
 async function aufraeumen(guild) {
   for (const k of C.rollenWeg) { // nur Rollen, die der Bot selbst angelegt hat
     const da = db.rollen[k] && (await guild.roles.fetch()).get(db.rollen[k]); if (!da || !await da.delete().then(() => true, e => console.error(`Rolle ${da.name} nicht gelöscht:`, e.message))) continue;
@@ -427,6 +436,7 @@ async function start() {
     }
     for (const g of bot.guilds.cache.values()) await farben(g).catch(e => console.error('Rollenfarben:', e.message));
     if (Object.keys(db.posts).length) for (const g of bot.guilds.cache.values()) await posts(g).catch(e => console.error('Nachrichten nicht aktualisiert:', e.message)); // neue Bilder und Texte nach einem Update
+    for (const g of bot.guilds.cache.values()) if (g.roles.cache.has(rolle('member'))) await fremdePosten(g).catch(e => console.error('Fremde Mods:', e.message));
     // Zuletzt, weil Discord pro Kanal nur 2 Umbenennungen in 10 Minuten erlaubt und sonst wartet
     for (const g of bot.guilds.cache.values()) if (g.roles.cache.has(rolle('member'))) await umbenennen(g).catch(e => console.error('umbenennen:', e.message));
     if (bot.guilds.cache.size) console.log('\nSchreib auf deinem Server /setup, um alles einzurichten.');
@@ -446,4 +456,4 @@ async function start() {
   }
 }
 if (require.main === module) start();
-module.exports = { founder, homies, permLink, verschieben, schreibrechte, sperren, setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };
+module.exports = { fremdePosten, founder, homies, permLink, verschieben, schreibrechte, sperren, setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };
