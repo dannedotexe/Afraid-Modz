@@ -283,7 +283,11 @@ const modText = m => [`# ${m.title}`, `**By:** ${m.creator}`, m.text && `\n${m.t
 async function beitraege(guild) {
   db.beitraege ??= {};
   for (const m of BEITRAEGE) {
-    const c = guild.channels.cache.get(db.kanaele[m.kanal]); if (!c || db.beitraege[m.id]) continue;
+    const c = guild.channels.cache.get(db.kanaele[m.kanal]), alt = db.beitraege[m.id]; if (!c) continue;
+    if (alt) { // schon gepostet: nur den Text anpassen, wenn er sich in beitraege.js geändert hat
+      try { const p = await c.messages.fetch(alt); if (p.content.trim() !== modText(m).trim()) await p.edit({ content: modText(m), allowedMentions: { parse: [] } }); } catch (e) { if (e.code !== 10008) console.error(`${m.title} nicht geändert:`, e.message); }
+      continue;
+    }
     try { db.beitraege[m.id] = (await c.send({ content: modText(m), files: m.bild ? [bild(m.bild)] : [], allowedMentions: { parse: [] } })).id; save(); } catch (e) { console.error(`${m.title} nicht gepostet:`, e.message); }
   }
 }
