@@ -30,8 +30,9 @@ module.exports = {
 
   // Rollen von oben nach unten. team: true = sieht Tickets und Team-Bereich, mod: true = darf moderieren, ban: true = darf zusätzlich bannen, voice: true = darf in die Talks und den Homie Talk, dort verschieben und stummschalten, founder: true = darf in den Founder Talk, alt = frühere Farbe, wird automatisch ersetzt
   // verlauf = zweite Farbe für den Farbverlauf ('holo' = Hologramm). Geht nur, solange der Server die Rollenstile durch Boosts hat.
+  // icon = Nummer der Icon-Datei. Um 1 erhöhen, wenn das Bild in bilder/rollen neu ist, dann tauscht der Bot es einmal aus
   rollen: [
-    { key: 'owner',      name: 'ᴏᴡɴᴇʀ',               farbe: 0x8a63d8, verlauf: 'holo', alt: 0xa30f1b, team: true, founder: true },
+    { key: 'owner',      name: 'ᴏᴡɴᴇʀ',               farbe: 0x5900ff, verlauf: 0x99add6, icon: 2, alt: 0xa30f1b, team: true, founder: true },
     { key: 'manager',    name: 'ᴄᴏ-ᴏᴡɴᴇʀ',            farbe: 0xa688e0, verlauf: 0xff8fd8, alt: 0xc2414b, team: true, founder: true, mod: true, ban: true },
     { key: 'mod',        name: 'ᴍᴏᴅᴇʀᴀᴛᴏʀ',           farbe: 0xc3b1ec, verlauf: 0x7fb2ff, alt: 0xe0777f, team: true, mod: true },
     { key: 'designer',   name: 'ᴅᴇsɪɢɴᴇʀ',            farbe: 0xd9d9de, verlauf: 0xff9a5c, postet: true },

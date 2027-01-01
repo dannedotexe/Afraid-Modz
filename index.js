@@ -273,9 +273,9 @@ async function rollenIcons(guild) {
   if (!guild.features.includes('ROLE_ICONS')) return;
   await guild.roles.fetch(); db.icons ??= {};
   for (const r of C.rollen) {
-    const datei = path.join(__dirname, 'bilder', 'rollen', `${r.key}.png`), da = !db.icons[r.key] && fs.existsSync(datei) && guild.roles.cache.get(db.rollen[r.key]); if (!da) continue;
-    if (!da.icon && !da.unicodeEmoji && !await da.setIcon(datei).then(() => true, e => console.error(`Icon von ${r.name} nicht gesetzt:`, e.message))) continue;
-    db.icons[r.key] = true; save();
+    const datei = path.join(__dirname, 'bilder', 'rollen', `${r.key}.png`), stand = Number(db.icons[r.key] || 0), da = stand < (r.icon || 1) && fs.existsSync(datei) && guild.roles.cache.get(db.rollen[r.key]); if (!da) continue;
+    if ((stand || (!da.icon && !da.unicodeEmoji)) && !await da.setIcon(datei).then(() => true, e => console.error(`Icon von ${r.name} nicht gesetzt:`, e.message))) continue;
+    db.icons[r.key] = r.icon || 1; save();
   }
 }
 async function emoji(bot) {
