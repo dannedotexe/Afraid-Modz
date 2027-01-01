@@ -281,8 +281,12 @@ async function posts(guild) {
 // Mods von anderen (fremde.js): jeder Eintrag einmal, ohne Benachrichtigung. Gelöschte Posts kommen nicht wieder.
 async function fremdePosten(guild, pause = 1500) {
   db.fremde ??= {};
-  for (const f of FREMDE) {
-    const c = guild.channels.cache.get(db.kanaele[f.kanal]); if (!c || db.fremde[f.link]) continue;
+  for (const f of FREMDE.liste) {
+    const c = guild.channels.cache.get(db.kanaele[f.kanal]), id = db.fremde[f.link]; if (!c || (FREMDE.an ? id : !id)) continue;
+    if (!FREMDE.an) { // ausgeschaltet: genau diese Posts des Bots wieder löschen
+      await c.messages.delete(id).catch(e => { if (e.code !== 10008) throw e; }).then(() => { delete db.fremde[f.link]; save(); }, e => console.error(`${f.link} nicht gelöscht:`, e.message));
+      await new Promise(r => setTimeout(r, pause)); continue;
+    }
     try { db.fremde[f.link] = (await c.send({ content: f.text, allowedMentions: { parse: [] }, flags: MessageFlags.SuppressNotifications })).id; save(); } catch (e) { console.error(`${f.link} nicht gepostet:`, e.message); }
     await new Promise(r => setTimeout(r, pause));
   }

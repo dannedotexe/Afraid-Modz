@@ -1,6 +1,7 @@
 // Mods von anderen Erstellern. Der Bot postet jeden Eintrag genau einmal in seinen Kanal.
 // Immer mit Ersteller und Link zur Originalseite, nie neu hochladen: die meisten Ersteller verbieten das.
 // Neuer Eintrag: [Kanal (key aus config.js), Titel, Ersteller, Punkte, Installation, Link]
+const an = false; // false = der Bot löscht diese Posts wieder, true = er postet sie
 const INSTALL = {
   mods: 'Ready for FiveM. Put the .rpf into your `mods` folder.',
   server: 'Comes with FiveM files, but made for servers. For your own `mods` folder it has to be packed into an .rpf first.',
@@ -55,5 +56,6 @@ const liste = [
   ['kleidung', 'Hoodie with Jacket', 'ensART', ['MP male'], 'server', G + 'player/hoodie-with-jacket-for-mp-male'],
   ['kleidung', 'Zip Up Hoodie', 'LIGO3D', ['MP male'], 'server', G + 'player/mp-male-zip-up-hoodie-sp-fivem'],
 ];
-module.exports = liste.map(([kanal, titel, von, punkte, install, link]) => ({ kanal, link,
+module.exports.an = an;
+module.exports.liste = liste.map(([kanal, titel, von, punkte, install, link]) => ({ kanal, link,
   text: `# ${titel}\n**By:** ${von}\n\n${punkte.map(p => `- ${p}`).join('\n')}\n\n**Install:** ${INSTALL[install] || install}\n**Original page:** ${link}` }));
