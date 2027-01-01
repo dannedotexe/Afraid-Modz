@@ -312,16 +312,18 @@ async function onInteraction(i) {
         components: [new Row().addComponents(new ButtonBuilder().setCustomId('setup_ja').setLabel('Set up server').setStyle(ButtonStyle.Danger))] });
     }
     if (i.commandName === 'mod') {
-      if (!darfPosten(i.member)) return antwort(i, 'Only the team and designers can do that.');
+      // Zuerst antworten (Discord wartet nur 3 Sekunden). Klappt das nicht, wird die Mod trotzdem gepostet.
+      const da = await i.deferReply({ flags: MessageFlags.Ephemeral }).then(() => true, e => (console.error(`/mod: Antwort kam zu spät (${Date.now() - i.createdTimestamp} ms):`, e.message), false));
+      const sag = t => da ? i.editReply(t) : undefined;
+      if (!darfPosten(i.member)) return sag('Only the team and designers can do that.');
       const link = i.options.getString('link'), b = i.options.getAttachment('image'), c = i.options.getChannel('channel');
-      if (!/^https:\/\/\S+$/i.test(link)) return antwort(i, 'The link has to start with https://.');
-      if (b && !b.contentType?.startsWith('image/')) return antwort(i, 'The preview has to be an image.');
-      await i.deferReply({ flags: MessageFlags.Ephemeral });
+      if (!/^https:\/\/\S+$/i.test(link)) return sag('The link has to start with https://.');
+      if (b && !b.contentType?.startsWith('image/')) return sag('The preview has to be an image.');
       const e = embed().setTitle(i.options.getString('title')).addFields({ name: 'Creator', value: i.options.getString('creator'), inline: true }, { name: 'Posted by', value: `${i.user}`, inline: true });
       if (i.options.getString('text')) e.setDescription(i.options.getString('text'));
       const files = []; if (b) { const n = 'preview.' + (b.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, ''); files.push(new AttachmentBuilder(b.url, { name: n })); e.setImage('attachment://' + n); }
       await c.send({ embeds: [e], files, components: [new Row().addComponents(new ButtonBuilder().setLabel('Download').setEmoji('📥').setStyle(ButtonStyle.Link).setURL(link))] });
-      return i.editReply(`Posted in ${c}.`);
+      return sag(`Posted in ${c}.`);
     }
     if (i.commandName === 'review') {
       const s = i.options.getInteger('stars'), c = i.guild.channels.cache.get(db.kanaele.bewertungen); if (!c) return antwort(i, 'The server is not set up yet.');
@@ -393,6 +395,9 @@ async function start() {
   bot.on('guildCreate', sicher(async g => { await g.commands.set(befehle); console.log(`\nBot ist auf "${g.name}". Schreib dort jetzt /setup.`); }));
   bot.on('interactionCreate', sicher(onInteraction)); bot.on('guildMemberAdd', sicher(onJoin));
   bot.on('channelCreate', sicher(async c => { await new Promise(r => setTimeout(r, 8000)); if (c.guild.channels.cache.has(c.id)) await absichern(c.guild, c); })); // neue Kanäle ebenfalls
+  // Hängt die Verbindung zu Discord länger als 3 Minuten, neu starten (pm2 startet den Bot sofort wieder)
+  let weg = 0; setInterval(() => { weg = bot.isReady() ? 0 : weg + 1; if (weg >= 3) { console.error('Keine Verbindung zu Discord, Neustart.'); process.exit(1); } }, 60000).unref();
+  process.on('unhandledRejection', e => console.error('Fehler:', e?.message || e));
   bot.on('guildMemberUpdate', sicher(onUpdate)); bot.on('error', e => console.error('Fehler:', e.message));
   try { await bot.login(await token()); } catch (e) {
     if (/disallowed intents/i.test(e.message)) console.error('\n❌ INTENTS_FEHLEN: Schalte im Developer Portal unter "Bot" diese zwei Schalter ein:\n   SERVER MEMBERS INTENT und MESSAGE CONTENT INTENT');
