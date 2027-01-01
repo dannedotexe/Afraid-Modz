@@ -45,7 +45,7 @@ module.exports = {
   ],
 
   // Einzelne Personen (Discord-ID), die Voice-Rechte wie Homie bekommen, ohne die Rolle zu haben (auch im Founder Talk)
-  voiceAusnahmen: ['1315323877731340380'],
+  voiceAusnahmen: ['1315323877731340380', '1036354751182413864'],
 
   // Frühere Kanäle, die der Bot wieder löscht (nur die, die er selbst angelegt hat)
   rollenWeg: ['system'],
