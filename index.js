@@ -298,7 +298,8 @@ const befehle = [
     .addStringOption(o => o.setName('link').setDescription('Download link (https://…)').setRequired(true).setMaxLength(500))
     .addStringOption(o => o.setName('password').setDescription('Password for the file, if it has one').setMaxLength(100))
     .addAttachmentOption(o => o.setName('image').setDescription('Preview image'))
-    .addStringOption(o => o.setName('text').setDescription('Short description').setMaxLength(1500)),
+    .addStringOption(o => o.setName('text').setDescription('Short description or list').setMaxLength(900))
+    .addBooleanOption(o => o.setName('ping').setDescription('Ping all members?')),
   new SlashCommandBuilder().setName('review').setDescription('Leave us a review')
     .addIntegerOption(o => o.setName('stars').setDescription('1 to 5').setRequired(true).setMinValue(1).setMaxValue(5))
     .addStringOption(o => o.setName('text').setDescription('What do you think?').setRequired(true).setMaxLength(1000)),
@@ -320,11 +321,12 @@ async function onInteraction(i) {
       const link = i.options.getString('link'), b = i.options.getAttachment('image'), c = i.options.getChannel('channel');
       if (!/^https:\/\/\S+$/i.test(link)) return sag('The link has to start with https://.');
       if (b && !b.contentType?.startsWith('image/')) return sag('The preview has to be an image.');
-      const e = embed().setTitle(i.options.getString('title')).addFields({ name: 'Creator', value: i.options.getString('creator'), inline: true }, { name: 'Posted by', value: `${i.user}`, inline: true });
-      if (i.options.getString('text')) e.setDescription(i.options.getString('text'));
-      const pw = i.options.getString('password')?.replace(/`/g, '').trim(); if (pw) e.addFields({ name: 'Password', value: '```\n' + pw + '\n```' }); // als Block, damit man es mit einem Klick kopieren kann
-      const files = []; if (b) { const n = 'preview.' + (b.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, ''); files.push(new AttachmentBuilder(b.url, { name: n })); e.setImage('attachment://' + n); }
-      await c.send({ embeds: [e], files, components: [new Row().addComponents(new ButtonBuilder().setLabel('Download').setEmoji('📥').setStyle(ButtonStyle.Link).setURL(link))] });
+      // Normale Nachricht statt Box: großer Titel, Link im Text, Bild in voller Größe darunter
+      const o = k => i.options.getString(k)?.trim(), pw = o('password')?.replace(/`/g, ''), ping = i.options.getBoolean('ping') && rolle('member');
+      const text = o('text')?.replace(/^[–—•-][ \t]*/gm, '- '); // alle Striche als gleiche Aufzählung
+      const zeilen = [`# ${o('title')}`, `**By:** ${o('creator')}`, text && `\n${text}`, `\n**Download:**\n<${link}>`, pw && `**Password:** \`${pw}\``, ping && `\n<@&${ping}>`, b && '\n**Preview:**'];
+      const files = b ? [new AttachmentBuilder(b.url, { name: 'preview.' + (b.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') })] : [];
+      await c.send({ content: zeilen.filter(Boolean).join('\n'), files, allowedMentions: { parse: [], roles: ping ? [ping] : [] } });
       return sag(`Posted in ${c}.`);
     }
     if (i.commandName === 'review') {
