@@ -294,6 +294,15 @@ async function beitraege(guild) {
     try { db.beitraege[m.id] = (await c.send({ content: modText(m), files: m.bild ? [bild(m.bild)] : [], allowedMentions: { parse: [] } })).id; save(); } catch (e) { console.error(`${m.title} nicht gepostet:`, e.message); }
   }
 }
+async function linksTauschen(guild) {
+  for (const [kanal, alt, neu] of BEITRAEGE.links) {
+    const c = guild.channels.cache.get(db.kanaele[kanal]); if (!c) continue;
+    try {
+      for (const p of (await c.messages.fetch({ limit: 100 })).values())
+        if (p.author.id === guild.client.user.id && p.content.includes(alt)) { await p.edit({ content: p.content.replaceAll(alt, neu), allowedMentions: { parse: [] } }); console.log(`Link getauscht: ${alt} -> ${neu}`); }
+    } catch (e) { console.error(`${alt} nicht getauscht:`, e.message); }
+  }
+}
 // Mods von anderen (fremde.js): jeder Eintrag einmal, ohne Benachrichtigung. Gelöschte Posts kommen nicht wieder.
 async function fremdePosten(guild, pause = 1500) {
   db.fremde ??= {};
@@ -455,7 +464,7 @@ async function start() {
     }
     for (const g of bot.guilds.cache.values()) await farben(g).catch(e => console.error('Rollenfarben:', e.message));
     if (Object.keys(db.posts).length) for (const g of bot.guilds.cache.values()) await posts(g).catch(e => console.error('Nachrichten nicht aktualisiert:', e.message)); // neue Bilder und Texte nach einem Update
-    for (const g of bot.guilds.cache.values()) if (g.roles.cache.has(rolle('member'))) { await beitraege(g).catch(e => console.error('Beiträge:', e.message)); await fremdePosten(g).catch(e => console.error('Fremde Mods:', e.message)); }
+    for (const g of bot.guilds.cache.values()) if (g.roles.cache.has(rolle('member'))) { await beitraege(g).catch(e => console.error('Beiträge:', e.message)); await linksTauschen(g).catch(e => console.error('Links:', e.message)); await fremdePosten(g).catch(e => console.error('Fremde Mods:', e.message)); }
     // Zuletzt, weil Discord pro Kanal nur 2 Umbenennungen in 10 Minuten erlaubt und sonst wartet
     for (const g of bot.guilds.cache.values()) if (g.roles.cache.has(rolle('member'))) await umbenennen(g).catch(e => console.error('umbenennen:', e.message));
     if (bot.guilds.cache.size) console.log('\nSchreib auf deinem Server /setup, um alles einzurichten.');
@@ -475,4 +484,4 @@ async function start() {
   }
 }
 if (require.main === module) start();
-module.exports = { beitraege, fremdePosten, founder, homies, permLink, verschieben, schreibrechte, sperren, setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };
+module.exports = { beitraege, linksTauschen, fremdePosten, founder, homies, permLink, verschieben, schreibrechte, sperren, setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };
