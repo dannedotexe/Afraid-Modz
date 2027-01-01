@@ -76,7 +76,9 @@ module.exports = {
       ['media', '📸┃media'],
       ['modsuche', '🔎┃mod-search', 'Looking for a mod? Tell us what you need'],
       ['ideen', '💡┃suggestions'],
-      ['befehle', '🤖┃commands'] ] },
+      ['befehle', '🤖┃commands'],
+      ['wallpaper', '🌄┃wallpapers', 'Wallpapers for your PC and phone', 'lesen'],
+      ['songs', '🎵┃montage-songs', 'Songs for your montages. Share a link, no files'] ] },
     { key: 'eigene', name: '━━━━ 🦋 ᴀғʀᴀɪᴅ ᴍᴏᴅs ━━━━', zugang: 'lesen', posten: true,  // Afraid Mods
       kanaele: [
       ['o_redux', '🦋┃afraid-redux'],
@@ -111,6 +113,12 @@ module.exports = {
       ['tutorial', '🎬┃tutorials'],
       ['reshade', '🌈┃reshade'],
       ['fix', '🔧┃fixes'] ] },
+    { key: 'programme', name: '━━━━ 💻 ᴘʀᴏɢʀᴀᴍs ━━━━', zugang: 'lesen',  // Programs
+      kanaele: [
+      ['p_openiv', '📁┃openiv', 'Open and edit GTA files'],
+      ['p_winrar', '📦┃winrar', 'Unpack .rar and .zip files'],
+      ['p_afix', '🧰┃archive-fix', 'Fix edited RPF archives'],
+      ['p_viewer', '🦋┃rpf-viewer', 'Look inside a mod before you install it'] ] },
     { key: 'booster', name: '━━━━ 💎 ʙᴏᴏsᴛᴇʀ ━━━━', zugang: 'lesen',  // Booster
       kanaele: [
       ['b_vorschau', '💎┃booster-preview', 'What you get for boosting the server'],
@@ -139,6 +147,22 @@ module.exports = {
     { id: 'partner', emoji: '🤝', name: 'Partnership', info: 'You want to become a partner',  frage: 'What is your server called, and how many members does it have?' },
     { id: 'apply',   emoji: '📝', name: 'Application', info: 'You want to join the team',     frage: 'What are you applying for, and what have you done so far?' },
   ],
+
+  // Kanäle unter "Programs": Name, Erklärung, Schritte, Hinweis, Knopf (Link) oder Datei aus dem Ordner "dateien"
+  programme: {
+    p_openiv: { titel: 'OpenIV', bild: 'programs.jpg', text: 'Opens GTA V archives, so you can look inside an .rpf and swap models or textures.',
+      schritte: ['Download and install it', 'Choose GTA V for Windows and pick your game folder', 'Turn on **Edit mode** before you change anything'],
+      hinweis: 'Always make a backup first. To install our FiveM mods you do **not** need OpenIV.', link: 'https://openiv.com/', knopf: 'openiv.com' },
+    p_winrar: { titel: 'WinRAR', bild: 'programs.jpg', text: 'Unpacks .rar and .zip files. Many mods are packed like that.',
+      schritte: ['Download the 64-bit version for Windows and install it', 'Right-click the downloaded mod', 'Choose **Extract here**'],
+      hinweis: 'A .zip opens in Windows even without WinRAR.', link: 'https://www.rarlab.com/download.htm', knopf: 'rarlab.com' },
+    p_afix: { titel: 'ArchiveFix', bild: 'programs.jpg', text: 'Encrypts an .rpf again after you edited it, so the game can load it without OpenIV.',
+      schritte: ['Download it from the creator\'s thread and unpack it', 'Start GTA V once and run `archivefix.exe fetch` to get the keys', 'Drag your edited .rpf onto **ArchiveFix.exe**'],
+      hinweis: 'Mods for the FiveM `mods` folder do **not** need this. Only use the link from the creator, there are many fake copies.', link: 'https://gtaforums.com/topic/871168-affix-fix-your-rpf-archives-and-work-without-openiv/', knopf: 'GTAForums' },
+    p_viewer: { titel: 'Afraid RPF Viewer', bild: 'viewer.jpg', text: 'Our own tool. See weapon skins and clothing in 3D, plus textures, BloodFX and minimaps, without starting the game.',
+      schritte: ['Download the file below', 'Double-click it, it opens in your browser', 'Drag an .rpf or .zip into the window'],
+      hinweis: 'Your files stay on your PC, nothing gets uploaded. Works without internet.', datei: 'Afraid_RPF_Viewer.html' },
+  },
 
   // Text im Kanal "mod-paths"
   pfade: [

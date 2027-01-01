@@ -59,25 +59,36 @@ function rechte(guild, zugang, voice, posten) {
 }
 
 // ── Server einrichten ────────────────────────────
-async function setup(guild, melde = () => {}) {
-  await guild.roles.fetch(); await guild.channels.fetch();
-  await melde('Creating roles …');
-  await rollenAnlegen(guild);
-  let n = 0;
+// Legt alles an, was laut fehlt() noch nicht da ist. Neue Kategorien kommen direkt unter die, die in config.js darüber steht.
+async function kanaeleAnlegen(guild, fehlt, melde = () => {}) {
+  let n = 0, vorher;
   for (const b of C.bereiche) {
     await melde(`Creating channels … (${++n}/${C.bereiche.length})`);
-    const kk = 'kat_' + b.key;
-    let kat = guild.channels.cache.get(db.kanaele[kk]) || guild.channels.cache.find(c => c.type === CT.GuildCategory && c.name === b.name);
-    if (!kat) kat = await guild.channels.create({ name: b.name, type: CT.GuildCategory, permissionOverwrites: rechte(guild, b.zugang, b.voice, b.posten) });
-    db.kanaele[kk] = kat.id; save();
+    const kk = 'kat_' + b.key; let kat = guild.channels.cache.get(db.kanaele[kk]);
+    if (fehlt(kk)) {
+      kat = guild.channels.cache.find(c => c.type === CT.GuildCategory && c.name === b.name);
+      if (!kat) {
+        kat = await guild.channels.create({ name: b.name, type: CT.GuildCategory, permissionOverwrites: rechte(guild, b.zugang, b.voice, b.posten) });
+        if (vorher) await kat.setPosition(vorher.position + 1).catch(e => console.error(`${b.name} nicht verschoben:`, e.message));
+      }
+      db.kanaele[kk] = kat.id; save();
+    }
+    if (kat) vorher = kat; else continue; // Kategorie wurde von Hand gelöscht
     for (const [key, roh, topic, zugang] of b.kanaele) {
-      const name = block(roh);
-      if (guild.channels.cache.has(db.kanaele[key])) continue;
-      const da = guild.channels.cache.find(c => c.name === name && c.parentId === kat.id);
+      if (!fehlt(key)) continue;
+      const name = block(roh), da = guild.channels.cache.find(c => c.name === name && c.parentId === kat.id);
       const c = da || await guild.channels.create({ name, type: b.voice ? CT.GuildVoice : CT.GuildText, parent: kat.id, topic: b.voice ? undefined : (topic || undefined), permissionOverwrites: rechte(guild, zugang || b.zugang, b.voice, b.posten) });
       db.kanaele[key] = c.id; db.namen[key] = name; save();
     }
   }
+}
+// Nach einem Update: nur ganz neue Kanäle anlegen. Was jemand gelöscht hat, bleibt gelöscht.
+const neueKanaele = guild => kanaeleAnlegen(guild, k => !db.kanaele[k]);
+async function setup(guild, melde = () => {}) {
+  await guild.roles.fetch(); await guild.channels.fetch();
+  await melde('Creating roles …');
+  await rollenAnlegen(guild);
+  await kanaeleAnlegen(guild, k => !guild.channels.cache.has(db.kanaele[k]), melde);
   await melde('Posting messages …');
   await rollenrechte(guild);
   await absichern(guild);
@@ -90,6 +101,12 @@ async function setup(guild, melde = () => {}) {
   umbenennen(guild).catch(e => console.error('umbenennen:', e.message));
 }
 
+// Karte für ein Programm, mit Link-Knopf oder Datei zum Herunterladen
+function programm(p) {
+  const k = karte(p.bild, [`# ${p.titel}\n${p.text}`, `**How to use it**\n${p.schritte.map((x, i) => `${i + 1}. ${x}`).join('\n')}`, `-# ${p.hinweis}`], ...(p.link ? [new ButtonBuilder().setLabel(p.knopf).setEmoji('📥').setStyle(ButtonStyle.Link).setURL(p.link)] : []));
+  if (p.datei) { k.files.push(new AttachmentBuilder(path.join(__dirname, 'dateien', p.datei))); k.components[0].addFileComponents(new D.FileBuilder().setURL('attachment://' + p.datei)); }
+  return k;
+}
 function inhalte() {
   const kanal = k => `<#${db.kanaele[k]}>`;
   return {
@@ -101,6 +118,7 @@ function inhalte() {
       new StringSelectMenuBuilder().setCustomId('ticket').setPlaceholder('What is it about?').addOptions(C.tickets.map(t => ({ label: t.name, value: t.id, description: t.info, emoji: t.emoji })))),
     pfade: karte(null, ['# Where do the files go?\n**Open the folder:** press Windows + R and enter this:\n```%localappdata%\\FiveM\\FiveM.app```', C.pfade.map(([a, b]) => `**${a}**\n\`${b}\``).join('\n\n'), '**Important:** Close FiveM completely first. Only use one mod per thing, so for example never two minimaps at once.']),
     b_vorschau: karte(null, [`# Boost the server\nEvery booster gets:\n- access to ${kanal('b_mods')}\n- the <@&${rolle('booster')}> role\n- new stuff before everyone else`]),
+    ...Object.fromEntries(Object.entries(C.programme).map(([k, p]) => [k, programm(p)])),
   };
 }
 // Rechte einer Team-Rolle; der Bot kann nur vergeben, was er selbst hat
@@ -180,6 +198,7 @@ async function emoji(bot) {
 }
 async function posts(guild) {
   for (const [k, inhalt] of Object.entries(inhalte())) {
+    if (!db.kanaele[k]) continue;
     const c = guild.channels.cache.get(db.kanaele[k]) || await guild.channels.fetch(db.kanaele[k]).catch(() => null); if (!c) continue;
     const alt = db.posts[k] && await c.messages.fetch(db.posts[k]).catch(() => null);
     // Alte Nachricht bearbeiten; geht das nicht (neues Format), neu posten und die alte löschen
@@ -323,8 +342,8 @@ async function start() {
     await emoji(bot).catch(e => console.error('Emoji:', e.message));
     for (const g of bot.guilds.cache.values()) await aufraeumen(g).catch(e => console.error('Aufräumen:', e.message));
     for (const g of bot.guilds.cache.values()) {
-      await g.roles.fetch(); if (!C.rollen.some(r => g.roles.cache.has(db.rollen[r.key]))) continue; // noch nicht eingerichtet
-      for (const f of [rollenAnlegen, rollenrechte, absichern, voicerechte]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
+      await g.roles.fetch(); await g.channels.fetch(); if (!C.rollen.some(r => g.roles.cache.has(db.rollen[r.key]))) continue; // noch nicht eingerichtet
+      for (const f of [rollenAnlegen, rollenrechte, neueKanaele, absichern, voicerechte]) await f(g).catch(e => console.error(`${f.name}:`, e.message));
     }
     for (const g of bot.guilds.cache.values()) await farben(g).catch(e => console.error('Rollenfarben:', e.message));
     if (Object.keys(db.posts).length) for (const g of bot.guilds.cache.values()) await posts(g).catch(e => console.error('Nachrichten nicht aktualisiert:', e.message)); // neue Bilder und Texte nach einem Update
@@ -344,4 +363,4 @@ async function start() {
   }
 }
 if (require.main === module) start();
-module.exports = { setup, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };
+module.exports = { setup, neueKanaele, rechte, inhalte, befehle, onInteraction, onJoin, onUpdate, posts, farben, aufraeumen, emoji, rollenAnlegen, umbenennen, absichern, voicerechte, rollenrechte, block, BOT_RECHTE, db };
