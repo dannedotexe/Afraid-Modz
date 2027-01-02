@@ -397,6 +397,13 @@ const befehle = [
     .addAttachmentOption(o => o.setName('image').setDescription('Preview image'))
     .addStringOption(o => o.setName('text').setDescription('Short description or list').setMaxLength(900))
     .addBooleanOption(o => o.setName('ping').setDescription('Ping all members?')),
+  new SlashCommandBuilder().setName('work').setDescription('Show a finished order in our-work (team and designers only)')
+    .addStringOption(o => o.setName('what').setDescription('What did you make? For example: Custom Revolver').setRequired(true).setMaxLength(100))
+    .addUserOption(o => o.setName('customer').setDescription('Who is it for?').setRequired(true))
+    .addAttachmentOption(o => o.setName('image').setDescription('Picture of the work').setRequired(true))
+    .addUserOption(o => o.setName('by').setDescription('Who made it? Empty = you'))
+    .addAttachmentOption(o => o.setName('image2').setDescription('Second picture'))
+    .addAttachmentOption(o => o.setName('image3').setDescription('Third picture')),
   new SlashCommandBuilder().setName('review').setDescription('Leave us a review')
     .addIntegerOption(o => o.setName('stars').setDescription('1 to 5').setRequired(true).setMinValue(1).setMaxValue(5))
     .addStringOption(o => o.setName('text').setDescription('What do you think?').setRequired(true).setMaxLength(1000)),
@@ -423,6 +430,16 @@ async function onInteraction(i) {
       const text = o('text')?.replace(/^[–—•-][ \t]*/gm, '- '); // alle Striche als gleiche Aufzählung
       const files = b ? [new AttachmentBuilder(b.url, { name: 'preview.' + (b.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') })] : [];
       await c.send({ content: modText({ title: o('title'), creator: o('creator'), text, link, password: pw, ping, bild: b }), files, allowedMentions: { parse: [], roles: ping ? [ping] : [] } });
+      return sag(`Posted in ${c}.`);
+    }
+    if (i.commandName === 'work') { // fertige Bestellung in our-work zeigen, ohne jemanden zu pingen
+      const da = await i.deferReply({ flags: MessageFlags.Ephemeral }).then(() => true, e => (console.error('/work: Antwort kam zu spät:', e.message), false)), sag = t => da ? i.editReply(t) : undefined;
+      if (!darfPosten(i.member)) return sag('Only the team and designers can do that.');
+      const c = i.guild.channels.cache.get(db.kanaele.arbeiten); if (!c) return sag('The our-work channel is missing. Run /setup first.');
+      const bilder = ['image', 'image2', 'image3'].map(k => i.options.getAttachment(k)).filter(Boolean);
+      if (bilder.some(b => !b.contentType?.startsWith('image/'))) return sag('All files have to be images.');
+      const von = i.options.getUser('by') ?? i.user, files = bilder.map((b, n) => new AttachmentBuilder(b.url, { name: `work-${n + 1}.` + (b.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') }));
+      await c.send({ content: `-# © ${new Date().getFullYear()} Afraid Modz\n**${i.options.getString('what').trim().replace(/[*\n]/g, '')}** for <@${i.options.getUser('customer').id}> by <@${von.id}>`, files, allowedMentions: { parse: [] } });
       return sag(`Posted in ${c}.`);
     }
     if (i.commandName === 'review') {
