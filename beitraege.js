@@ -12,7 +12,7 @@ module.exports = [
   { id: 'pink-white-minimap', kanal: 'o_map', title: 'Pink White Minimap (Animated)', creator: '<@1224475416945758322>', bild: 'pink-white-minimap-animated-2.gif',
     text: '- Animated health and armor bar: white to pink marble that slowly flows, with numbers\n- Pink hit effect\n- Gas stations, ATMs and the waypoint route in pink, the other map icons keep their normal colors\n- Zooms out further when you open the map\n\n**Install:** Take your old minimap out of the `mods` folder, put the .rpf in and restart FiveM.',
     link: 'https://workupload.com/file/a27Fuj8SRfD', password: 'discord.gg/afraidmodz' },
-  { id: 'blue-white-minimap', kanal: 'o_map', title: 'Blue White Minimap (Animated)', creator: 'Afraid Modz', bild: 'blue-white-minimap-animated.gif',
+  { id: 'blue-white-minimap', kanal: 'o_map', title: 'Blue White Minimap (Animated)', creator: '<@1491200498039132241>', bild: 'blue-white-minimap-animated.gif',
     text: '- Animated health and armor bar: white to blue marble that slowly flows, with numbers\n- Blue hit effect\n- Gas stations, ATMs and the waypoint route in turquoise, the other map icons keep their normal colors\n\n**Install:** Take your old minimap out of the `mods` folder, put the .rpf in and restart FiveM.',
     link: 'https://workupload.com/file/u3MCakS2bJA', password: 'discord.gg/afraidmodz' },
   { id: 'white-pink-carbine-2', kanal: 'o_karabiner', title: 'White Pink Carbine', creator: 'Afraid Modz', bild: 'white-pink-carbine.jpg',
